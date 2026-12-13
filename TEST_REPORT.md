@@ -109,3 +109,20 @@ phones (currently `dpr={[1, 1.75]}`), hold a poster frame until the canvas is in
 the animation loop when the tab is hidden. None has been applied or measured yet.
 
 Desktop Lighthouse has not been run.
+
+### Second run, after capping the canvas pixel ratio on phones (commit 55c50ed)
+
+Same command, same live URL, default mobile emulation:
+
+| Category | Before | After |
+| --- | --- | --- |
+| Performance | 58 | 69 |
+| Accessibility | 91 | 91 |
+| Best practices | 96 | 96 |
+| SEO | 92 | 92 |
+| LCP | 2.7 s | 1.6 s |
+| CLS | 0.185 | 0 (run-to-run variance; fonts were warm) |
+| TBT | ~155 ms | ~146 ms |
+
+The only change between the two runs is `dpr={[1, 1.25]}` on viewports ≤1023 px in `Scene3D.jsx`
+(1.75 elsewhere). Accessibility did not move, so contrast and button-name are still open.
