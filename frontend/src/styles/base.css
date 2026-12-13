@@ -276,8 +276,10 @@ textarea {
 }
 
 .toggle input {
-  width: 18px;
-  height: 18px;
+  /* WCAG 2.2 SC 2.5.8 asks for a 24x24 minimum target at every width. */
+  width: 24px;
+  height: 24px;
+  flex: none;
   accent-color: var(--accent);
 }
 
@@ -467,20 +469,20 @@ textarea {
 .range__track input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   pointer-events: auto;
-  width: 16px;
-  height: 16px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: #eafffb;
   border: 2px solid var(--accent);
   box-shadow: 0 0 0 4px rgba(92, 225, 208, 0.14);
   cursor: grab;
-  margin-top: 4px;
+  margin-top: -1px;
 }
 
 .range__track input[type="range"]::-moz-range-thumb {
   pointer-events: auto;
-  width: 14px;
-  height: 14px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: #eafffb;
   border: 2px solid var(--accent);
@@ -550,9 +552,9 @@ textarea {
 
 .slider input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 16px;
-  height: 16px;
-  margin-top: -6px;
+  width: 24px;
+  height: 24px;
+  margin-top: -10px;
   border-radius: 50%;
   background: #eafffb;
   border: 2px solid var(--accent);
@@ -560,8 +562,8 @@ textarea {
 }
 
 .slider input[type="range"]::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: #eafffb;
   border: 2px solid var(--accent);

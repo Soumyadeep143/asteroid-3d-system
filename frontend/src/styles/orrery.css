@@ -282,9 +282,9 @@
   right: 14px;
   bottom: 42px;
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 5px;
-  overflow-x: auto;
+  overflow-x: hidden;
   scrollbar-width: none;
   padding-bottom: 2px;
   z-index: 4;

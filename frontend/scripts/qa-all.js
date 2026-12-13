@@ -120,6 +120,55 @@ async function openView(page, label, width) {
       return bad;
     });
     if (visibleUnderPanel.length) report.overflow.push({ viewport: name, view: "visible-label-under-panel", labels: visibleUnderPanel });
+
+    // Three faults a presence test misses: an item clipped by its own scroll
+    // container, an interactive control below the 24x24 minimum, and two
+    // controls stacked on top of each other.
+    const controls = await page.evaluate(() => {
+      const issues = [];
+      const rect = (el) => el.getBoundingClientRect();
+      for (const box of document.querySelectorAll(".stage__legend, .catalog, .table-wrap, .hud__stats")) {
+        const c = rect(box);
+        for (const item of box.children) {
+          const r = rect(item);
+          if (r.width < 1) continue;
+          if (r.right > c.right + 1 || r.left < c.left - 1) {
+            issues.push({ kind: "clipped-item", container: box.className, item: item.className, left: Math.round(r.left), right: Math.round(r.right), containerRight: Math.round(c.right) });
+          }
+        }
+      }
+      const controls = [...document.querySelectorAll("button, a[href], input, select, [role=tab]")].filter((el) => {
+        const r = rect(el);
+        const style = getComputedStyle(el);
+        return r.width > 1 && r.height > 1 && style.visibility !== "hidden" && style.pointerEvents !== "none";
+      });
+      for (const el of controls) {
+        const r = rect(el);
+        if (r.height < 24 || r.width < 24) {
+          issues.push({ kind: "target-under-24", control: el.tagName + "." + (el.className || ""), w: Math.round(r.width), h: Math.round(r.height) });
+        }
+      }
+      for (let i = 0; i < controls.length; i += 1) {
+        for (let j = i + 1; j < controls.length; j += 1) {
+          const a = rect(controls[i]);
+          const b = rect(controls[j]);
+          const overlapW = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+          const overlapH = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+          if (overlapW > 4 && overlapH > 4) {
+            // The dual-thumb range slider stacks two inputs by design: only the
+            // thumbs are hit-testable, so an input/input pair inside one
+            // .range__track is not a collision.
+            const sameTrack = controls[i].tagName === "INPUT" && controls[j].tagName === "INPUT" &&
+              controls[i].parentElement === controls[j].parentElement &&
+              controls[i].parentElement.classList.contains("range__track");
+            if (sameTrack) continue;
+            issues.push({ kind: "overlapping-controls", a: controls[i].tagName + "." + (controls[i].className || ""), b: controls[j].tagName + "." + (controls[j].className || ""), overlapW: Math.round(overlapW), overlapH: Math.round(overlapH) });
+          }
+        }
+      }
+      return issues;
+    });
+    if (controls.length) report.overflow.push({ viewport: name, view: "controls", issues: controls.slice(0, 8) });
     report.hud.push({
       viewport: name,
       values: await page.evaluate(() => [...document.querySelectorAll(".hud-stat__value")].map((el) => el.textContent.trim())),

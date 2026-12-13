@@ -161,6 +161,8 @@
     display: none;
   }
 
+  /* Phones hide the legend entirely; the Filters tab carries the classes. */
+
   .segmented__full {
     display: none;
   }

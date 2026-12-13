@@ -263,3 +263,31 @@ mobile against a 90 target. The cause is measured, not guessed: total blocking t
 and a CLS of 0.085–0.118, both from first paint of the 3D scene and the font swap. The remaining
 levers are the ones already named — mount the canvas after a poster frame, and start the scene at a
 lower pixel ratio and raise it once the first frames are steady.
+
+### Seventh run: container clipping and 24px targets
+
+An independent sweep reported overflow at five desktop widths. Measured on the live build, the
+document itself never overflowed: `documentElement.scrollWidth` equals `clientWidth` and
+`innerWidth` at 1024, 1280, 1366, 1440 and 1920. The real faults were narrower, and my check was
+blind to all three.
+
+| Fault | Selector | Change |
+| --- | --- | --- |
+| Legend items clipped by their own container at 1024–1440 | `.stage__legend` | `flex-wrap: wrap` (was `nowrap` + horizontal scroll), `overflow-x: hidden`; the row wraps to two lines and every item is fully inside. Phones hide the legend entirely, unchanged. |
+| Checkbox targets 18 × 18 | `.toggle input` | 24 × 24, `flex: none`. |
+| Slider thumbs 16 px | `.range__track input[type="range"]::-webkit-slider-thumb`, `::-moz-range-thumb`, and the `.slider` equivalents | 24 px. Verified by hit test at the fill edges: `elementFromPoint` returns `INPUT` at both thumb positions. The middle of the track returns the fill span — a click there does not drag, which is the standard dual-thumb behaviour. |
+
+The two stacked `<input type="range">` inside one `.range__track` are the dual-thumb pattern: both
+inputs are `pointer-events: none` and only their thumbs are hit-testable, so the geometric overlap
+is by design, not a collision. Both inputs are focusable and arrow-key operable.
+
+Harness additions, so this cannot slip again:
+
+| Assertion | Fails when |
+| --- | --- |
+| clipped-item | a child of `.stage__legend`, `.catalog`, `.table-wrap` or `.hud__stats` extends past its container's client box |
+| target-under-24 | any visible, hit-testable control is under 24 × 24 CSS px |
+| overlapping-controls | two hit-testable controls overlap by more than 4 px, excluding the dual-thumb pair inside one `.range__track` |
+
+Result on the current build across twelve viewports: `overflow: []`, `errors: []`, no control
+issues, HUD identical everywhere.
