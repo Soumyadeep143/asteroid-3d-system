@@ -54,16 +54,36 @@
 
 ## Status at the end of this pass
 
-**Live:** commit f08289a, deployment created 19:45:36 IST, bundle `main.b9dd2a7d.js`. Commit
-26c0236 (QA harness only, no app change) is not deployed.
+Checked 14 December 02:08 IST.
 
-**IMPLEMENTING.** The live URL serves commit 328d949 (bundle main.af060aab.js, verified 19:16 IST).
-Commits 41eec00 and 3773375 are pushed but not deployed: the Vercel Hobby account reached its
-100-deployments-per-day cap at 19:13:48 IST and pushes now create no deployment record. The next
-slot frees at 16:08 IST on 14 December.
+**Live frontend:** commit f08289a, bundle `main.b9dd2a7d.js`, deployment created 19:45:36 IST on
+13 December. Every push since then has created no deployment record for this project.
 
-Verified on the deployed build: twelve viewports with identical HUD values and no overflow, mobile
-Lighthouse 69 / 91 / 96 / 92. Verified on the current build locally: accessibility 100, SEO 100,
-button-name, color-contrast and robots-txt all passing, twelve viewports still agreeing with the
-API. Desktop Lighthouse has not been run. `font-size` still fails on the canvas and SVG annotation
-text.
+**Pushed and not deployed** (eight pushes): af690e6, da6929d, 19ae8a2, 1493e24, 5629b5b, ef1a723,
+5cf0653, 05d1eaa.
+
+**Backend:** deploys normally on the same pushes. `GET /api/sbdb/search?q=Eros` answered from
+`asteroid-3d-api.onrender.com` minutes after the commit that added it, with the same repository and
+the same push.
+
+**What this rules out.** The earlier note about the Hobby 100-deployments-per-day cap was wrong for
+this case: that limit (`api-deployments-free-per-day`) counts deployments created through the Vercel
+API or CLI, not deployments created by a git push. Two other projects on the same account deployed
+from plain pushes tonight while this one created nothing, so the fault is per-repository: either the
+repo is not granted to the Vercel GitHub App or this project's git connection is missing. It is not
+something this repository can fix from inside, and no deployment has been created by hand to work
+around it.
+
+**Status: IMPLEMENTING.** Everything after f08289a is verified against a local production build
+(`REACT_APP_API_BASE_URL=https://asteroid-3d-api.onrender.com`, served on :3000 because the API's
+CORS allowlist names that origin) and against the live API, not against the live site:
+
+- twelve viewports, identical HUD values, no overflow, no console errors, classifier, catalogue
+  search and the no-WebGL path all exercised (`npm run qa`, report in `/downloads/qa/r13`);
+- orbit-diagram labels clear of each other, of the Sun and of the marker (`npm run qa:labels`);
+- desktop CLS with a resolved record 0.3246 -> 0.0593 and the default view 0.2048 -> 0.0671, both
+  before-and-after on the same recorder and the same host;
+- frontend 32 tests, backend 20 tests, both suites green; production build clean with CI=true.
+
+Not measured, and not claimed: any absolute performance figure from this host (one CPU, software
+WebGL), and any figure at all for lower-end Android until it comes from a quiet host or a device.
