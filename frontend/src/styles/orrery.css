@@ -14,6 +14,9 @@
 .orrery--desktop,
 .orrery--tablet {
   grid-template-columns: 300px minmax(0, 1fr) 372px;
+  /* The mission workspace fills one screen on a desktop; the rails scroll
+     inside it. Phones below get a content-driven height instead, so nothing
+     depends on the status strip's measured height. */
   height: calc(100svh - var(--nav-h) - var(--status-h));
   align-items: stretch;
 }
@@ -25,7 +28,6 @@
 .orrery--mobile {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(300px, 46svh) minmax(0, 1fr);
-  height: calc(100svh - var(--nav-h) - var(--status-h));
   padding: 0;
   gap: 0;
 }

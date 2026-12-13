@@ -15,7 +15,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 
 from app import config
 from app.db import sqlite
-from app.routes import orbit, predict
+from app.routes import orbit, predict, sbdb
 from app.services.dataset_service import dataset_service
 from app.services.ml_service import ml_service
 
@@ -64,6 +64,7 @@ app.add_middleware(GZipMiddleware, minimum_size=1024)
 
 app.include_router(orbit.router, prefix="/api")
 app.include_router(predict.router, prefix="/api")
+app.include_router(sbdb.router, prefix="/api")
 app.include_router(orbit.legacy_router, prefix="/orbit")
 app.include_router(predict.legacy_router)
 

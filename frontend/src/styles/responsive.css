@@ -84,7 +84,7 @@
 
   .orrery--mobile {
     height: auto;
-    min-height: calc(100svh - var(--nav-h) - var(--status-h));
+    min-height: 0;
   }
 
   .stage {

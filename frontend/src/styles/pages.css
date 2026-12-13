@@ -237,3 +237,55 @@
   color: var(--ink-2);
   overflow-wrap: anywhere;
 }
+
+/* On-demand JPL designation block */
+.detail__designation {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+}
+
+.hint--faint {
+  color: var(--faint);
+}
+
+/* JPL designation search */
+.designation-search {
+  margin-bottom: var(--gap);
+}
+
+.designation-search__form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.designation-search__form .input {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.designation-search__result {
+  margin-top: 8px;
+}
+
+.designation-search__card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  background: var(--surface-2);
+}
+
+/* The designation block resolves after the panel paints. Its space is reserved
+   so the answer arriving does not move the page under the reader. */
+.detail__section--designation {
+  /* Enough for the loading line, the unresolved explanation and the source
+     line, which is what most records get. A matched name is a real arrival and
+     may grow the block; nothing above it moves. */
+  min-height: 220px;
+}

@@ -130,3 +130,14 @@ export function listAsteroids({
 export function predict({ a, e, i }, { signal } = {}) {
   return apiFetch("/api/predict", { method: "POST", body: { a, e, i }, signal, timeoutMs: 25000 });
 }
+
+// JPL SBDB designation lookup. On demand, one record or one search term at a
+// time: the bundled dataset has no names, and the SBDB sends no CORS headers,
+// so both calls go through our own API.
+export function matchDesignation({ a, e, i, tolerance }, { signal } = {}) {
+  return apiFetch(`/api/sbdb/match${buildQuery({ a, e, i, tolerance })}`, { signal, timeoutMs: 25000 });
+}
+
+export function searchDesignation(q, { signal } = {}) {
+  return apiFetch(`/api/sbdb/search${buildQuery({ q })}`, { signal, timeoutMs: 25000 });
+}

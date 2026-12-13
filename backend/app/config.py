@@ -35,6 +35,15 @@ ALLOWED_ORIGINS = [
 # Optional regex for origins that change per deployment, such as Vercel previews.
 ALLOWED_ORIGIN_REGEX = _env("ALLOWED_ORIGIN_REGEX", r"^https://[a-z0-9-]+\.vercel\.app$")
 
+# JPL Small-Body Database: on-demand designation lookup, never a bulk import.
+SBDB_QUERY_URL = _env("SBDB_QUERY_URL", "https://ssd-api.jpl.nasa.gov/sbdb_query.api")
+SBDB_OBJECT_URL = _env("SBDB_OBJECT_URL", "https://ssd-api.jpl.nasa.gov/sbdb.api")
+SBDB_TIMEOUT_SECONDS = float(_env("SBDB_TIMEOUT_SECONDS", "12"))
+SBDB_MATCH_TOLERANCE = float(_env("SBDB_MATCH_TOLERANCE", "0.001"))
+SBDB_MAX_TOLERANCE = float(_env("SBDB_MAX_TOLERANCE", "0.02"))
+SBDB_CACHE_TTL_SECONDS = int(_env("SBDB_CACHE_TTL_SECONDS", "86400"))
+SBDB_CACHE_SIZE = int(_env("SBDB_CACHE_SIZE", "2000"))
+
 MAX_PAGE_SIZE = int(_env("MAX_PAGE_SIZE", "200"))
 DEFAULT_PAGE_SIZE = int(_env("DEFAULT_PAGE_SIZE", "50"))
 NEIGHBOUR_K = int(_env("NEIGHBOUR_K", "200"))

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import CatalogTable from "../components/CatalogTable";
+import DesignationSearch from "../components/DesignationSearch";
 import Drawer from "../components/Drawer";
 import FilterPanel from "../components/FilterPanel";
 import { PAGE_SIZE } from "../constants";
@@ -83,6 +84,7 @@ export default function CatalogView({
               {exportNote || shareNote}
             </span>
           </div>
+          <DesignationSearch />
           <CatalogTable
             result={catalog.data}
             status={catalog.status}
