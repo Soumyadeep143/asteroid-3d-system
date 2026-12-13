@@ -214,6 +214,9 @@
 }
 
 .statusbar__item {
+  /* The health text changes from "health unknown" to "health ok · 71s up"; the
+     strip reserves its width so the change cannot move its neighbours. */
+  min-width: 16ch;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -10,6 +10,10 @@
     />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- The self-hosted faces are preloaded so the swap happens before first
+         paint; a swap after paint moved the filter rail by 6 px. -->
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href="https://asteroid-orbit-lab.vercel.app/" />
 
     <meta property="og:type" content="website" />
@@ -22,6 +26,27 @@
     <meta property="og:url" content="https://asteroid-orbit-lab.vercel.app/" />
     <meta name="twitter:card" content="summary_large_image" />
 
+
+    <style>
+      /* Self-hosted faces, preloaded above so the swap happens before first
+         paint. Kept here rather than in the bundle so the URLs stay stable. */
+      @font-face {
+        font-family: "Inter";
+        font-style: normal;
+        font-weight: 400 700;
+        font-display: swap;
+        src: url("/fonts/inter-latin.woff2") format("woff2");
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+      @font-face {
+        font-family: "Space Grotesk";
+        font-style: normal;
+        font-weight: 400 700;
+        font-display: swap;
+        src: url("/fonts/space-grotesk-latin.woff2") format("woff2");
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+    </style>
 
     <title>Asteroid Orbit Lab · 3D orbits and orbit-class prediction</title>
   </head>

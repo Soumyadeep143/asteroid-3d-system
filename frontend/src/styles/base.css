@@ -338,6 +338,11 @@ textarea {
   color: var(--faint);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
+  /* Reserved so the count arriving does not change the chip's width, reflow
+     the row and grow the list. */
+  width: 7ch;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .class-tag {
@@ -615,6 +620,9 @@ textarea {
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
+  /* The Reset button appears once a filter is active. Its 40 px height is
+     reserved so that arrival cannot move the controls underneath it. */
+  min-height: 40px;
 }
 
 .section__title {

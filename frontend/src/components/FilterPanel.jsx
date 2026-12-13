@@ -1,11 +1,18 @@
 import React from "react";
 import RangeSlider from "./RangeSlider";
-import { classColor, classLabel } from "../constants";
+import { CLASS_COLORS, classColor, classLabel } from "../constants";
 import { LoadingBlock, ErrorBlock } from "./States";
 
 export default function FilterPanel({ filters, onChange, onReset, summary, activeCount }) {
   const ranges = summary.data ? summary.data.ranges : null;
-  const classes = summary.data ? summary.data.classes : [];
+  // The eleven classes are a fixed set, so they render from first paint with
+  // the counts filled in when the summary lands. Rendering the list only after
+  // the fetch made the rail grow ~210 px after paint.
+  const counts = new Map((summary.data ? summary.data.classes : []).map((item) => [item.orbit_class, item.count]));
+  const classes = Object.keys(CLASS_COLORS).map((name) => ({
+    orbit_class: name,
+    count: counts.has(name) ? counts.get(name) : null,
+  }));
 
   const toggleClass = (name) => {
     const next = filters.classes.includes(name)
@@ -40,7 +47,8 @@ export default function FilterPanel({ filters, onChange, onReset, summary, activ
 
       <section className="section">
         <h2 className="section__title">Orbit class</h2>
-        {summary.status === "loading" && !summary.data ? <LoadingBlock label="Loading classes" lines={2} /> : null}
+        {/* The class chips render from first paint with their counts pending, so
+            no loading block here: it would unmount and move the list. */}
         {summary.status === "error" ? <ErrorBlock error={summary.error} onRetry={summary.retry} /> : null}
         <div className="chips">
           {classes.map((item) => {
@@ -56,7 +64,7 @@ export default function FilterPanel({ filters, onChange, onReset, summary, activ
               >
                 <span className="chip__dot" style={{ background: classColor(item.orbit_class) }} />
                 <span className="chip__label">{classLabel(item.orbit_class)}</span>
-                <span className="chip__count">{item.count.toLocaleString()}</span>
+                <span className="chip__count">{item.count === null ? "—" : item.count.toLocaleString()}</span>
               </button>
             );
           })}

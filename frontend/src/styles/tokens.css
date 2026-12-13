@@ -2,23 +2,10 @@
    product; every component below reads from these and nothing hardcodes a
    colour outside the scene. */
 
-@font-face {
-  font-family: "Inter";
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url("../assets/fonts/inter-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "Space Grotesk";
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url("../assets/fonts/space-grotesk-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
+/* The self-hosted faces are declared inline in public/index.html instead of
+   here: their URLs are stable there (/fonts/...), which lets the document
+   preload them and keeps the swap before first paint. Declared in CSS they get
+   a content hash, and a swap after paint moved the filter rail by 6 px. */
 
 /* Metric-matched fallbacks: the self-hosted faces swap in after first paint,
    and these keep the fallback's line boxes the same size so the swap does not
