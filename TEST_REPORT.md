@@ -160,3 +160,20 @@ will not attribute to the code until a deployment lands and the same URL can be 
 | 328d949 | Lighthouse delta note | yes, live 18:38 |
 | 41eec00 | accessible names, contrast, legibility, robots, poster frame, hidden-tab pause, malformed record, calibration statement | pushed, no deployment (quota) |
 | 3773375 | remaining sub-12 px labels raised | pushed, no deployment (quota) |
+
+### Fourth run: label stacking, legibility, desktop Lighthouse
+
+- **Overlap defect (found by review, not by the harness).** A floating marker label painted over the
+  HUD caption at 1366 because `.stage__scene` had no stacking context and the label's own z-index
+  beat the HUD's. Fixed by giving the scene `z-index: 1`; `scripts/qa-all.js` now fails if a scene
+  label can paint above any overlay panel. Note for anyone extending that check: the labels are
+  `pointer-events: none`, so an `elementsFromPoint` test always reports them as occluded and proves
+  nothing. The committed assertion compares paint order instead.
+- **`font-size` audit, real cause.** Not the canvas or SVG annotations, as I first assumed: relative
+  em sizes on small labels (0.92em of a 12px parent = 11.04px) and a hardcoded 10px selected-marker
+  label. Pinned to 12px and the type-scale floor raised from 0.72rem to 0.76rem. Measured with a DOM
+  sweep at 390x844 listing every text-bearing element under 12px: dozens before, **0 after**.
+- **Desktop Lighthouse** on the deployed build (328d949): performance 66, accessibility 100, best
+  practices 100, SEO 92. FCP 0.4 s, LCP 0.7 s, CLS 0.111.
+
+All of the above is measured on the current build served locally; none of it is deployed yet.
