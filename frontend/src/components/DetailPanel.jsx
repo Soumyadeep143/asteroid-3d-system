@@ -31,6 +31,13 @@ export default function DetailPanel({ record, onFocus, onUseForPrediction, varia
           title="No object selected"
           detail="Pick a record from the catalogue, or click a marker in the scene, to inspect its elements."
         />
+      <section className="detail__section detail__section--designation">
+        <h3 className="subhead">JPL designation (on demand)</h3>
+        <p className="hint">
+          Select a record to look its designation up in JPL&apos;s Small-Body Database. The dataset itself carries no
+          names.
+        </p>
+      </section>
       </div>
     );
   }
@@ -42,6 +49,13 @@ export default function DetailPanel({ record, onFocus, onUseForPrediction, varia
           title="This record could not be read"
           detail={`The API returned record #${record.id} without a usable a, e or i, so its orbit cannot be drawn. Other records are unaffected.`}
         />
+      <section className="detail__section detail__section--designation">
+        <h3 className="subhead">JPL designation (on demand)</h3>
+        <p className="hint">
+          Select a record to look its designation up in JPL&apos;s Small-Body Database. The dataset itself carries no
+          names.
+        </p>
+      </section>
       </div>
     );
   }

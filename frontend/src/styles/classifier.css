@@ -216,9 +216,11 @@
 
 .schematic__label {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  fill: rgba(190, 208, 230, 0.62);
+  /* The SVG scales to its container, so this size is in viewBox units and has
+     to be generous to stay legible in the narrow rail. */
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  fill: rgba(214, 228, 246, 0.86);
 }
 
 .schematic__legend {

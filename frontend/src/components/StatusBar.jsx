@@ -1,6 +1,4 @@
 import React from "react";
-import { API_BASE } from "../api/client";
-
 export default function StatusBar({ summary, health, sceneStats }) {
   const rows = summary.data ? summary.data.rows.toLocaleString() : "—";
   const rendered = sceneStats ? sceneStats.orbits : 0;
@@ -17,7 +15,9 @@ export default function StatusBar({ summary, health, sceneStats }) {
         </span>
       </div>
       <div className="statusbar__group statusbar__group--right">
-        <span className="statusbar__item">api {API_BASE.replace(/^https?:\/\//, "")}</span>
+        <span className="statusbar__item">
+          api {health.status === "error" ? "offline" : health.data ? "online" : "checking"}
+        </span>
         <span className="statusbar__item">
           {health.data && health.data.dataset_rows
             ? `health ok · ${Math.round(health.data.uptime_seconds)}s up`

@@ -28,7 +28,7 @@ export default function FilterPanel({ filters, onChange, onReset, summary, activ
         <input
           type="search"
           className="input"
-          placeholder="Record id (e.g. 4213) or class name"
+          placeholder="Record id or class"
           value={filters.q}
           onChange={(event) => onChange({ ...filters, q: event.target.value })}
           aria-label="Search by record id or orbit class"
