@@ -309,3 +309,19 @@ Measured locally with Lighthouse mobile emulation on the current build:
 - Next lever, and it needs a decision because it changes the phone experience: mount the canvas on
   phones only after the first interaction or an idle callback, with the poster frame in place. That
   should cut TBT materially, at the cost of the orrery not being live the instant the page paints.
+
+### Two performance levers tried, measured, and what happened
+
+**1. Progressive pixel ratio (start at 1:1, raise to 1.5/1.75 after ~90 frames).** Rejected.
+Lighthouse mobile on the same build: performance 51 (was 62), CLS 0.191 (was 0.085), TBT 149 ms
+(unchanged), LCP 2.9 s (unchanged). Changing the drawing-buffer size after paint costs a re-render
+and a visible shift and buys nothing measurable. Reverted; the canvas keeps a single pixel-ratio cap
+chosen at mount.
+
+**2. Trimming the three.js chunk.** Not measured, and I am not going to estimate it. The lazy chunk
+is 218 kB gzip and contains three, plus drei's Html and OrbitControls. source-map-explorer fails on
+this build because one map is missing inside drei's dependency tree
+(@mediapipe/tasks-vision/vision_bundle_mjs.js.map, the same warning the build has always printed),
+so there are no per-module numbers. Getting them needs either a webpack stats dump (not available
+without ejecting) or replacing drei's Html and OrbitControls with first-party equivalents and
+measuring the difference, which is a real change rather than a tweak.
