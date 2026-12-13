@@ -17,7 +17,8 @@
     "eject": "react-scripts eject",
     "test:ci": "CI=true react-scripts test --watchAll=false",
     "qa": "node scripts/qa-all.js",
-    "qa:local": "node scripts/qa-all.js"
+    "qa:local": "node scripts/qa-all.js",
+    "qa:labels": "node scripts/qa-labels.js"
   },
   "eslintConfig": {
     "extends": [
