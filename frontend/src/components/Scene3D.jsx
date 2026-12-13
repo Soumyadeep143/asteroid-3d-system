@@ -490,6 +490,10 @@ class SceneErrorBoundary extends React.Component {
 
 export default function Scene3D(props) {
   const { onStats } = props;
+  // Phones get a lower pixel-ratio cap: the canvas is small, and rendering it
+  // at 1.75x costs fill rate that the device does not have to spare.
+  const smallScreen = typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches;
+  const dpr = smallScreen ? [1, 1.25] : [1, 1.75];
 
   useEffect(() => {
     if (onStats) {
@@ -503,7 +507,7 @@ export default function Scene3D(props) {
   return (
     <SceneErrorBoundary>
       <Canvas
-        dpr={[1, 1.75]}
+        dpr={dpr}
         camera={{ position: [0, 46, 82], fov: 48, near: 0.1, far: 12000 }}
         gl={{ antialias: true, powerPreference: "high-performance" }}
       >
