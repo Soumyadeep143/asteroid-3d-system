@@ -137,6 +137,49 @@ function MainBelt({ count = 2600 }) {
   );
 }
 
+// Rects, in viewport coordinates, that the scene's DOM labels must stay out of.
+const reservedLabels = { current: [] };
+
+// Screen-space collision avoidance for the scene's DOM labels: if a label's
+// projected box would fall under the HUD or the controls, hide it rather than
+// letting a fragment of the word show past a panel edge.
+function SceneLabel({ worldPosition, text, className }) {
+  const ref = useRef();
+  const camera = useThree((state) => state.camera);
+  const size = useThree((state) => state.size);
+  const gl = useThree((state) => state.gl);
+  const projected = useMemo(() => new THREE.Vector3(), []);
+
+  useFrame(() => {
+    const el = ref.current;
+    if (!el) return;
+    projected.set(worldPosition[0], worldPosition[1], worldPosition[2]).project(camera);
+    if (projected.z > 1) {
+      el.style.visibility = "hidden";
+      return;
+    }
+    const canvas = gl.domElement.getBoundingClientRect();
+    const x = (projected.x * 0.5 + 0.5) * size.width + canvas.left;
+    const y = (-projected.y * 0.5 + 0.5) * size.height + canvas.top;
+    const width = el.offsetWidth || 48;
+    const height = el.offsetHeight || 14;
+    const box = { left: x - width / 2, right: x + width / 2, top: y - height / 2, bottom: y + height / 2 };
+    const rects = reservedLabels.current;
+    const blocked = rects.some(
+      (r) => !(box.right < r.left || box.left > r.right || box.bottom < r.top || box.top > r.bottom)
+    );
+    el.style.visibility = blocked ? "hidden" : "visible";
+  });
+
+  return (
+    <Html position={worldPosition} center zIndexRange={[3, 0]}>
+      <span ref={ref} className={className}>
+        {text}
+      </span>
+    </Html>
+  );
+}
+
 function ReferenceRings() {
   const rings = useMemo(
     () =>
@@ -161,18 +204,18 @@ function ReferenceRings() {
           <line geometry={ring.geometry}>
             <lineBasicMaterial color="#2c3d55" transparent opacity={0.45} depthWrite={false} />
           </line>
-          <Html
-            position={[Math.cos(-0.85) * ring.radius * AU_SCALE, 0, Math.sin(-0.85) * ring.radius * AU_SCALE]}
-            center
-            zIndexRange={[5, 0]}
-          >
-            <span className="scene-label">{ring.radius} AU</span>
-          </Html>
+          <SceneLabel
+            worldPosition={[Math.cos(-0.85) * ring.radius * AU_SCALE, 0, Math.sin(-0.85) * ring.radius * AU_SCALE]}
+            text={`${ring.radius} AU`}
+            className="scene-label"
+          />
         </group>
       ))}
-      <Html position={[0, 0.4, 2.7 * AU_SCALE]} center zIndexRange={[5, 0]}>
-        <span className="scene-label scene-label--faint">main belt (schematic)</span>
-      </Html>
+      <SceneLabel
+        worldPosition={[0, 0.4, 2.7 * AU_SCALE]}
+        text="main belt (schematic)"
+        className="scene-label scene-label--faint"
+      />
     </group>
   );
 }
@@ -181,6 +224,18 @@ function PlanetMarkers() {
   const glow = useGlowTexture();
   return (
     <group>
+      {PLANETS.map((planet, index) => {
+        const angle = index * 0.78 + 0.35;
+        const distance = planet.a * AU_SCALE;
+        return (
+          <SceneLabel
+            key={`label-${planet.name}`}
+            worldPosition={[Math.cos(angle) * distance, 1.05, Math.sin(angle) * distance]}
+            text={planet.name}
+            className="scene-label scene-label--planet"
+          />
+        );
+      })}
       {PLANETS.map((planet, index) => {
         const angle = index * 0.78 + 0.35;
         const distance = planet.a * AU_SCALE;
@@ -201,9 +256,7 @@ function PlanetMarkers() {
                 blending={THREE.AdditiveBlending}
               />
             </sprite>
-            <Html position={[0, 1.05, 0]} center zIndexRange={[4, 0]}>
-              <span className="scene-label scene-label--planet">{planet.name}</span>
-            </Html>
+
           </group>
         );
       })}
@@ -248,6 +301,10 @@ function AsteroidField({ records, selectedId, onSelect, timeRate, reducedMotion 
   const meshRef = useRef();
   const glowRef = useRef();
   const selectedRef = useRef();
+  const selectedLabelRef = useRef();
+  const gl = useThree((state) => state.gl);
+  const size = useThree((state) => state.size);
+  const projected = useMemo(() => new THREE.Vector3(), []);
   const daysRef = useRef(0);
   const recordsRef = useRef(records);
   const glow = useGlowTexture();
@@ -308,6 +365,21 @@ function AsteroidField({ records, selectedId, onSelect, timeRate, reducedMotion 
         const [x, y, z] = toScenePosition(positionAtDays(selected, daysRef.current), AU_SCALE);
         selectedRef.current.position.set(x, y, z);
         selectedRef.current.visible = true;
+        const label = selectedLabelRef.current;
+        if (label) {
+          selectedRef.current.getWorldPosition(projected);
+          projected.project(state.camera);
+          const canvas = gl.domElement.getBoundingClientRect();
+          const px = (projected.x * 0.5 + 0.5) * size.width + canvas.left;
+          const py = (-projected.y * 0.5 + 0.5) * size.height + canvas.top;
+          const w = label.offsetWidth || 90;
+          const h = label.offsetHeight || 18;
+          const box = { left: px - w / 2, right: px + w / 2, top: py - h / 2, bottom: py + h / 2 };
+          const blocked = reservedLabels.current.some(
+            (r) => !(box.right < r.left || box.left > r.right || box.bottom < r.top || box.top > r.bottom)
+          );
+          label.style.visibility = blocked ? "hidden" : "visible";
+        }
       } else {
         selectedRef.current.visible = false;
       }
@@ -356,7 +428,7 @@ function AsteroidField({ records, selectedId, onSelect, timeRate, reducedMotion 
         </sprite>
         {selected ? (
           <Html center zIndexRange={[6, 0]}>
-            <span className="scene-label scene-label--selected">
+            <span ref={selectedLabelRef} className="scene-label scene-label--selected">
               #{selected.id} · {classLabel(selected.orbit_class)}
             </span>
           </Html>
@@ -417,11 +489,40 @@ function CameraRig({ focus, reducedMotion }) {
   return null;
 }
 
+// Keeps the reserved-rect list in step with the overlay panels without reading
+// layout on every frame.
+function ReservedRegions() {
+  useEffect(() => {
+    const measure = () => {
+      const rects = [];
+      for (const selector of [".hud", ".stage__controls", ".stage__legend", ".stage__hint"]) {
+        const el = document.querySelector(selector);
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width > 2 && r.height > 2) {
+          const margin = 6;
+          rects.push({ left: r.left - margin, right: r.right + margin, top: r.top - margin, bottom: r.bottom + margin });
+        }
+      }
+      reservedLabels.current = rects;
+    };
+    measure();
+    const timer = setInterval(measure, 400);
+    window.addEventListener("resize", measure);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+  return null;
+}
+
 function Scene({ records, selectedId, onSelect, timeRate, reducedMotion, focus, autoRotate, showPlanets, fitToken }) {
   const orbits = useMemo(() => records.slice(0, MAX_ORBITS), [records]);
 
   return (
     <>
+      <ReservedRegions />
       <color attach="background" args={["#04060c"]} />
       <fog attach="fog" args={["#04060c", 900, 2600]} />
       <ambientLight intensity={0.7} />

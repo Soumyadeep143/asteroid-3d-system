@@ -177,3 +177,30 @@ will not attribute to the code until a deployment lands and the same URL can be 
   practices 100, SEO 92. FCP 0.4 s, LCP 0.7 s, CLS 0.111.
 
 All of the above is measured on the current build served locally; none of it is deployed yet.
+
+### Fifth run: panel collisions, label fragments, and the 404 that kept escaping
+
+- **HUD covering the orbit controls** at 1366 was a layout collision, not a stacking bug. The control
+  strip now stacks against the right edge below 1600 px, where a 372 px panel and a ~340 px strip
+  cannot share one row.
+- **A scene label showing as a fragment past the panel edge** ("TURN" from SATURN) is fixed by
+  screen-space collision avoidance: each scene label projects its own box every frame and hides when
+  it would fall under the HUD, the controls, the legend or the hint, with 6 px of clearance. The
+  selected-marker label does the same, since it moves every frame.
+- **Breathing room under the stat cards**: panel padding 14 → 18 px, caption margin 10 → 14 px.
+- **The intermittent console 404 is found**: it was `/favicon.ico`. There was no icon and no `<link
+  rel="icon">`, so Chrome requested one and the SPA rewrite answered 404. A `favicon.svg` and a link
+  tag are in; the twelve-viewport run now reports `errors: []`.
+
+Harness additions, all measured rather than eyeballed:
+
+| Assertion | What it fails on |
+| --- | --- |
+| paint order | a scene label able to paint above an overlay panel |
+| panel collision | a control rect intersecting the HUD rect |
+| panel padding | panel content sitting inside its own bottom padding |
+| visible label under panel | a visible scene label intersecting any overlay panel |
+
+Final twelve-viewport run on the current build: HUD values identical at all twelve, no overflow,
+no console errors, classifier returns Amor at 93.4% with 16 probability bars and 5 evidence rows,
+catalogue search narrows 76,745 → 8,709, WebGL-off fallback usable at 320.

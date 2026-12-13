@@ -74,6 +74,50 @@ async function openView(page, label, width) {
       return { sceneZ, unsafe };
     });
     if (layering.unsafe.length) report.overflow.push({ viewport: name, view: "label-over-panel", ...layering });
+
+    // Two overlay panels competing for one rectangle, and content pushed hard
+    // against a panel's own padding edge, are both layout defects even though
+    // neither shows up as overflow.
+    const collisions = await page.evaluate(() => {
+      const rect = (el) => el.getBoundingClientRect();
+      const hit = (a, b) => !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+      const issues = [];
+      const hud = document.querySelector(".hud");
+      if (hud) {
+        const h = rect(hud);
+        for (const control of document.querySelectorAll(".stage__controls .segmented, .stage__controls .btn")) {
+          const c = rect(control);
+          if (c.width < 2) continue;
+          if (hit(h, c)) issues.push({ kind: "control-under-panel", control: control.className });
+        }
+        const style = getComputedStyle(hud);
+        const padBottom = parseFloat(style.paddingBottom) || 0;
+        const limit = h.bottom - padBottom + 1;
+        for (const child of hud.children) {
+          const c = rect(child);
+          if (c.height < 2) continue;
+          if (c.bottom > limit) issues.push({ kind: "content-in-padding", child: child.className, over: +(c.bottom - limit).toFixed(1) });
+        }
+      }
+      return issues;
+    });
+    if (collisions.length) report.overflow.push({ viewport: name, view: "panel-collision", collisions });
+
+    // A visible scene label must not sit under a panel: the console hides such
+    // labels rather than letting a word fragment show past a panel edge.
+    const visibleUnderPanel = await page.evaluate(() => {
+      const hit = (a, b) => !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+      const panels = [...document.querySelectorAll(".hud, .stage__controls, .stage__legend, .stage__hint")].map((el) => el.getBoundingClientRect());
+      const bad = [];
+      for (const label of document.querySelectorAll(".scene-label")) {
+        if (getComputedStyle(label).visibility === "hidden") continue;
+        const r = label.getBoundingClientRect();
+        if (r.width < 2) continue;
+        if (panels.some((p) => hit(r, p))) bad.push(label.textContent.trim().slice(0, 32));
+      }
+      return bad;
+    });
+    if (visibleUnderPanel.length) report.overflow.push({ viewport: name, view: "visible-label-under-panel", labels: visibleUnderPanel });
     report.hud.push({
       viewport: name,
       values: await page.evaluate(() => [...document.querySelectorAll(".hud-stat__value")].map((el) => el.textContent.trim())),
