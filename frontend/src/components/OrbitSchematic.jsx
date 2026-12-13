@@ -26,6 +26,9 @@ export default function OrbitSchematic({ record, compact = false }) {
   const perihelion = box.toSvg(ellipsePoint(shape, 0));
   const aphelion = box.toSvg(ellipsePoint(shape, Math.PI));
   const body = box.toSvg(ellipsePoint(shape, 0.9));
+  // A small perihelion sits close to the Sun, so its label goes above the point
+  // instead of beside it, where it would land in the Sun's glow.
+  const perihelionCrowded = Math.abs(perihelion.x - sunX) < 60;
 
   return (
     <div className={`schematic ${compact ? "schematic--compact" : ""}`}>
@@ -54,13 +57,27 @@ export default function OrbitSchematic({ record, compact = false }) {
         <circle cx={body.x} cy={body.y} r="7" fill={color} opacity="0.18" />
         <circle cx={perihelion.x} cy={perihelion.y} r="2" fill="rgba(232,238,247,0.75)" />
         <circle cx={aphelion.x} cy={aphelion.y} r="2" fill="rgba(232,238,247,0.35)" />
-        <text x={perihelion.x - 4} y={perihelion.y - 8} className="schematic__label" textAnchor="end">
+        {/* The Sun sits at the focus, close to perihelion for a low-eccentricity
+            orbit, and the body is drawn near perihelion. So q and Q are placed
+            outside the ellipse on their own side, vertically centred on their
+            point, and the Sun is labelled below itself. */}
+        <text
+          x={perihelionCrowded ? perihelion.x : perihelion.x + 10}
+          y={perihelionCrowded ? Math.max(14, perihelion.y - 16) : perihelion.y + 4}
+          className="schematic__label"
+          textAnchor={perihelionCrowded ? "middle" : perihelion.x > W - 70 ? "end" : "start"}
+        >
           q {formatNumber(shape.perihelion, 2)}
         </text>
-        <text x={aphelion.x + 4} y={aphelion.y - 8} className="schematic__label" textAnchor="start">
+        <text
+          x={aphelion.x - 10}
+          y={aphelion.y + 4}
+          className="schematic__label"
+          textAnchor={aphelion.x < 80 ? "start" : "end"}
+        >
           Q {formatNumber(shape.aphelion, 2)}
         </text>
-        <text x={sunX + 8} y={sunY + 14} className="schematic__label" textAnchor="start">
+        <text x={sunX} y={Math.min(H - 6, sunY + 30)} className="schematic__label" textAnchor="middle">
           Sun
         </text>
       </svg>
