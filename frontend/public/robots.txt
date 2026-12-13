@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://asteroid-orbit-lab.vercel.app/sitemap.xml

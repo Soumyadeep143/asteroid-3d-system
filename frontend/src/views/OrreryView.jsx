@@ -11,9 +11,9 @@ import { PAGE_SIZE, classColor, classLabel } from "../constants";
 const Scene3D = React.lazy(() => import("../components/Scene3D"));
 
 const TIME_RATES = [
-  { label: "Paused", value: 0, short: "❙❙" },
-  { label: "30 d/s", value: 30, short: "30d" },
-  { label: "1 yr/s", value: 365, short: "1y" },
+  { label: "Paused", value: 0, short: "❙❙", name: "Pause the simulation" },
+  { label: "30 d/s", value: 30, short: "30d", name: "Advance 30 days per second" },
+  { label: "1 yr/s", value: 365, short: "1y", name: "Advance one year per second" },
 ];
 
 export default function OrreryView({
@@ -43,6 +43,7 @@ export default function OrreryView({
   onSceneStats,
 }) {
   const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [painted, setPainted] = useState(false);
   const mobile = mode === "mobile";
   const tablet = mode === "tablet";
 
@@ -74,6 +75,7 @@ export default function OrreryView({
           {scene.ready ? (
             <Suspense fallback={<LoadingBlock label="Loading the renderer" lines={2} />}>
               <Scene3D
+                onReady={() => setPainted(true)}
                 records={records}
                 selectedId={selectedId}
                 onSelect={onSelect}
@@ -90,6 +92,7 @@ export default function OrreryView({
             <LoadingBlock label="Preparing the renderer" lines={2} />
           )}
           <span className="stage__vignette" aria-hidden="true" />
+          {!painted ? <span className="stage__poster" aria-hidden="true" /> : null}
         </div>
 
         <MissionHud
@@ -110,7 +113,8 @@ export default function OrreryView({
                 onClick={() => scene.setTimeRate(rate.value)}
                 disabled={reducedMotion}
                 aria-pressed={scene.timeRate === rate.value}
-                title={reducedMotion ? "Disabled because reduced motion is requested" : undefined}
+                aria-label={rate.name}
+                title={reducedMotion ? "Disabled because reduced motion is requested" : rate.label}
               >
                 <span className="segmented__full">{rate.label}</span>
                 <span className="segmented__short" aria-hidden="true">

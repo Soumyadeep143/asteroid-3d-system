@@ -134,6 +134,11 @@ export default function MethodView({ health, summary, modelCard }) {
               the Sun is not.
             </li>
             <li>
+              <strong>No calibrated uncertainty.</strong> The classifier returns a vote share. No reliability curve or
+              conformal interval is fitted, so a high share is not a probability that the label is right; the held-out
+              scores on this page are the measured reliability.
+            </li>
+            <li>
               <strong>No per-record imagery.</strong> Photographs on this site are NASA/JPL reference bodies for an
               object class, captioned with the body they show.
             </li>

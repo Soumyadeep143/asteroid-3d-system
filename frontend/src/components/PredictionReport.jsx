@@ -48,6 +48,13 @@ export default function PredictionReport({ result, variant = "full" }) {
             Confidence is the share of the forest's 120 trees that voted for this class, not a calibrated probability
             of being correct.
           </p>
+          {full ? (
+            <p className="report__note">
+              No calibration is fitted: no reliability curve and no conformal interval, so a 93% vote share does not
+              mean 93% of predictions like this one are right. The held-out accuracy and per-class scores below are the
+              only measured reliability figures.
+            </p>
+          ) : null}
         </div>
       </div>
 

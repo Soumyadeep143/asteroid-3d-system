@@ -76,6 +76,24 @@
   touch-action: none;
 }
 
+/* A CSS starfield stands in until the canvas has drawn its first frame, so the
+   stage never flashes empty while three.js downloads. */
+.stage__poster {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(1.4px 1.4px at 18% 24%, rgba(255, 255, 255, 0.55), transparent 60%),
+    radial-gradient(1.2px 1.2px at 72% 18%, rgba(210, 230, 255, 0.5), transparent 60%),
+    radial-gradient(1.6px 1.6px at 41% 63%, rgba(255, 255, 255, 0.42), transparent 60%),
+    radial-gradient(1.2px 1.2px at 87% 71%, rgba(200, 220, 255, 0.4), transparent 60%),
+    radial-gradient(1.1px 1.1px at 12% 82%, rgba(255, 255, 255, 0.35), transparent 60%),
+    radial-gradient(1.3px 1.3px at 57% 34%, rgba(255, 255, 255, 0.3), transparent 60%),
+    radial-gradient(120% 90% at 50% 40%, rgba(18, 32, 54, 0.55), transparent 70%),
+    var(--bg-0);
+  transition: opacity 0.4s ease;
+}
+
 .stage__vignette {
   position: absolute;
   inset: 0;
@@ -161,7 +179,7 @@
 }
 
 .hud-stat__label {
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--faint);
@@ -182,7 +200,7 @@
 }
 
 .hud-stat__hint {
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   color: var(--faint);
   white-space: nowrap;
   overflow: hidden;
@@ -192,7 +210,7 @@
 .hud__foot {
   margin-top: 10px;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   color: var(--faint);
 }
 
@@ -278,6 +296,7 @@
 }
 
 .legend__item {
+  font-size: 0.75rem;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -288,7 +307,6 @@
   background: rgba(6, 10, 18, 0.66);
   backdrop-filter: blur(8px);
   color: var(--muted);
-  font-size: 0.7rem;
   cursor: pointer;
   transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
 }
@@ -322,7 +340,7 @@
   left: 14px;
   right: 14px;
   bottom: 10px;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   color: var(--faint);
   pointer-events: none;
   z-index: 2;

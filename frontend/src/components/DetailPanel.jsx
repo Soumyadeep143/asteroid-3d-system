@@ -33,6 +33,18 @@ export default function DetailPanel({ record, onFocus, onUseForPrediction, varia
     );
   }
 
+  const readable = ["a", "e", "i"].every((key) => Number.isFinite(Number(record[key])));
+  if (!readable) {
+    return (
+      <div className="detail detail--empty">
+        <EmptyBlock
+          title="This record could not be read"
+          detail={`The API returned record #${record.id} without a usable a, e or i, so its orbit cannot be drawn. Other records are unaffected.`}
+        />
+      </div>
+    );
+  }
+
   const family = classFamily(record.orbit_class);
   const reference = REFERENCE_BY_FAMILY[family];
   const flags = [record.neo === 1 && "NEO", record.pha === 1 && "PHA", record.one_km_neo === 1 && ">1 km"].filter(

@@ -488,8 +488,27 @@ class SceneErrorBoundary extends React.Component {
   }
 }
 
+function FirstFrame({ onReady }) {
+  const done = useRef(false);
+  useFrame(() => {
+    if (done.current) return;
+    done.current = true;
+    if (onReady) onReady();
+  });
+  return null;
+}
+
 export default function Scene3D(props) {
-  const { onStats } = props;
+  const { onStats, onReady } = props;
+  const [hidden, setHidden] = useState(typeof document !== "undefined" ? document.hidden : false);
+
+  // Stop drawing when the tab is not visible: a 3D scene on a hidden tab is
+  // pure battery cost.
+  useEffect(() => {
+    const onChange = () => setHidden(document.hidden);
+    document.addEventListener("visibilitychange", onChange);
+    return () => document.removeEventListener("visibilitychange", onChange);
+  }, []);
   // Phones get a lower pixel-ratio cap: the canvas is small, and rendering it
   // at 1.75x costs fill rate that the device does not have to spare.
   const smallScreen = typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches;
@@ -508,10 +527,12 @@ export default function Scene3D(props) {
     <SceneErrorBoundary>
       <Canvas
         dpr={dpr}
+        frameloop={hidden ? "never" : "always"}
         camera={{ position: [0, 46, 82], fov: 48, near: 0.1, far: 12000 }}
         gl={{ antialias: true, powerPreference: "high-performance" }}
       >
         <Scene {...props} />
+        <FirstFrame onReady={onReady} />
       </Canvas>
     </SceneErrorBoundary>
   );
