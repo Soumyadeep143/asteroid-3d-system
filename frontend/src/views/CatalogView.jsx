@@ -19,6 +19,11 @@ export default function CatalogView({
   selectedId,
   onSelect,
   onInspect,
+  onExport,
+  exporting,
+  exportNote,
+  onShare,
+  shareNote,
 }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const mobile = mode === "mobile";
@@ -54,6 +59,30 @@ export default function CatalogView({
         ) : null}
 
         <div className="catalog-layout__main">
+          <div className="catalog-bar">
+            <button
+              type="button"
+              className="btn btn--compact"
+              onClick={() => onExport("csv")}
+              disabled={exporting === "csv"}
+            >
+              {exporting === "csv" ? "Exporting CSV..." : "Export CSV"}
+            </button>
+            <button
+              type="button"
+              className="btn btn--compact"
+              onClick={() => onExport("json")}
+              disabled={exporting === "json"}
+            >
+              {exporting === "json" ? "Exporting JSON..." : "Export JSON"}
+            </button>
+            <button type="button" className="btn btn--compact" onClick={onShare}>
+              Copy link
+            </button>
+            <span className="catalog-bar__note" role="status">
+              {exportNote || shareNote}
+            </span>
+          </div>
           <CatalogTable
             result={catalog.data}
             status={catalog.status}
