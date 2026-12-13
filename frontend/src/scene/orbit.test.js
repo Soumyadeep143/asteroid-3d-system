@@ -1,4 +1,4 @@
-import { ellipsePoint, orbitShape, projectToBox } from "./orbit";
+import { ellipsePoint, isReadableRecord, orbitShape, projectToBox } from "./orbit";
 
 describe("orbitShape", () => {
   test("derives semi-minor axis, focus offset and apsides from a and e", () => {
@@ -58,5 +58,28 @@ describe("projectToBox", () => {
     expect(apo.x).toBeGreaterThanOrEqual(0);
     expect(apo.x).toBeLessThanOrEqual(320);
     expect(apo.y).toBeCloseTo(100, 6);
+  });
+});
+
+describe("isReadableRecord", () => {
+  test("accepts a record with numeric elements", () => {
+    expect(isReadableRecord({ id: 1, a: 2.5, e: 0.3, i: 12 })).toBe(true);
+    expect(isReadableRecord({ id: 1, a: "2.5", e: "0.3", i: "12" })).toBe(true);
+  });
+
+  test("rejects a record missing an element", () => {
+    expect(isReadableRecord({ id: 1, a: 2.5, e: 0.3 })).toBe(false);
+    expect(isReadableRecord({ id: 1, a: null, e: 0.3, i: 12 })).toBe(false);
+  });
+
+  test("rejects a record with a non-numeric element", () => {
+    expect(isReadableRecord({ id: 1, a: "n/a", e: 0.3, i: 12 })).toBe(false);
+    expect(isReadableRecord({ id: 1, a: 2.5, e: Number.NaN, i: 12 })).toBe(false);
+  });
+
+  test("rejects nothing at all", () => {
+    expect(isReadableRecord(null)).toBe(false);
+    expect(isReadableRecord(undefined)).toBe(false);
+    expect(isReadableRecord("record")).toBe(false);
   });
 });

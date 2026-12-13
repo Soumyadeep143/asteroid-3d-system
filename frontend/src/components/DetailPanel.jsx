@@ -1,6 +1,7 @@
 import React from "react";
 import { REFERENCE_BY_FAMILY } from "../assets/references";
 import { classColor, classFamily, classLabel, formatNumber } from "../constants";
+import { isReadableRecord } from "../scene/orbit";
 import Figure from "./Figure";
 import OrbitSchematic from "./OrbitSchematic";
 import { EmptyBlock } from "./States";
@@ -33,8 +34,7 @@ export default function DetailPanel({ record, onFocus, onUseForPrediction, varia
     );
   }
 
-  const readable = ["a", "e", "i"].every((key) => Number.isFinite(Number(record[key])));
-  if (!readable) {
+  if (!isReadableRecord(record)) {
     return (
       <div className="detail detail--empty">
         <EmptyBlock

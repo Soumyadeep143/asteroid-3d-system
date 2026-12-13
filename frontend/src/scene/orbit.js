@@ -43,3 +43,15 @@ export function projectToBox(shape, width, height, padding = 10) {
     },
   };
 }
+
+// A record is readable when the three elements the console needs are real
+// numbers. The API ships numbers, but a partial or corrupt row must not take
+// the inspector down with it.
+export function isReadableRecord(record) {
+  if (!record || typeof record !== "object") return false;
+  return ["a", "e", "i"].every((key) => {
+    const value = record[key];
+    if (value === null || value === undefined || value === "") return false;
+    return Number.isFinite(Number(value));
+  });
+}
