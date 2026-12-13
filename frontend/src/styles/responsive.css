@@ -78,12 +78,16 @@
     top: 10px;
     left: 10px;
     width: calc(100% - 20px);
-    padding: 10px 12px;
+    padding: 8px 10px;
     border-radius: var(--radius);
   }
 
   .hud__head {
-    margin-bottom: 8px;
+    margin-bottom: 6px;
+  }
+
+  .hud__eyebrow {
+    font-size: 0.6rem;
   }
 
   .hud__title {
@@ -155,9 +159,22 @@
   }
 
   .segmented__item {
-    min-height: 34px;
-    padding: 0 11px;
-    font-size: 0.78rem;
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 0.82rem;
+  }
+
+  .segmented {
+    padding: 2px;
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .tabs__item {
+    min-height: 48px;
   }
 
   .catalog-layout {

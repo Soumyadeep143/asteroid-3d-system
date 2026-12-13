@@ -1,0 +1,143 @@
+/* One command: measure every required viewport against a running URL.
+   Usage: npm run qa            (defaults to the production URL)
+          QA_URL=http://localhost:3000 npm run qa */
+const puppeteer = require("puppeteer-core");
+const fs = require("fs");
+const path = require("path");
+
+const BASE = process.env.QA_URL || "https://asteroid-orbit-lab.vercel.app";
+const OUT = process.env.QA_OUT || path.join(__dirname, "..", "qa-output");
+const VIEWPORTS = [
+  [320, 568], [360, 800], [375, 812], [390, 844], [430, 932], [600, 960],
+  [768, 1024], [1024, 768], [1280, 800], [1366, 768], [1440, 900], [1920, 1080],
+];
+const VIEWS = [["Orrery", "orrery"], ["Catalogue", "catalog"], ["Classifier", "classifier"], ["Method", "method"]];
+const SHOT_AT = new Set(["320x568", "390x844", "768x1024", "1366x768", "1920x1080"]);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function openView(page, label, width) {
+  if (width <= 1023) {
+    await page.click(".nav__menu").catch(() => {});
+    await wait(280);
+    await page.evaluate((t) => {
+      const item = [...document.querySelectorAll(".menu__item")].find((b) => b.textContent.trim() === t);
+      if (item) item.click();
+    }, label);
+  } else {
+    await page.evaluate((t) => {
+      const item = [...document.querySelectorAll(".nav__link")].find((b) => b.textContent.trim() === t);
+      if (item) item.click();
+    }, label);
+  }
+  await wait(650);
+}
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const browser = await puppeteer.launch({
+    executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome",
+    headless: "new",
+    args: ["--no-sandbox", "--enable-unsafe-swiftshader", "--disable-dev-shm-usage"],
+  });
+  const report = { url: BASE, ranAt: new Date().toISOString(), viewports: [], hud: [], overflow: [], errors: [], checks: {} };
+
+  for (const [w, h] of VIEWPORTS) {
+    const name = `${w}x${h}`;
+    const page = await browser.newPage();
+    await page.setViewport({ width: w, height: h });
+    page.on("console", (m) => {
+      if (m.type() === "error") report.errors.push(`${name}: ${m.text().slice(0, 200)}`);
+    });
+    page.on("pageerror", (e) => report.errors.push(`${name} pageerror: ${String(e).slice(0, 200)}`));
+    page.on("response", (res) => {
+      if (res.status() >= 400) report.errors.push(`${name}: HTTP ${res.status()} ${res.url().slice(0, 160)}`);
+    });
+    await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.waitForSelector(".stage", { timeout: 30000 }).catch(() => {});
+    await wait(2600);
+    report.hud.push({
+      viewport: name,
+      values: await page.evaluate(() => [...document.querySelectorAll(".hud-stat__value")].map((el) => el.textContent.trim())),
+    });
+    for (const [label, key] of VIEWS) {
+      if (key !== "orrery") await openView(page, label, w);
+      const m = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
+      if (m.sw > m.iw + 1) report.overflow.push({ viewport: name, view: key, ...m });
+      if (SHOT_AT.has(name)) await page.screenshot({ path: `${OUT}/${name}-${key}.png`, fullPage: key !== "orrery" });
+    }
+    report.viewports.push(name);
+    await page.close();
+  }
+
+  // Interactions at 1366.
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1366, height: 768 });
+  await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.waitForSelector(".stage", { timeout: 30000 }).catch(() => {});
+  await wait(2500);
+  await openView(page, "Classifier", 1366);
+  await page.evaluate(() => {
+    const set = (id, value) => {
+      const input = document.getElementById(id);
+      if (!input) return;
+      Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set.call(input, value);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    set("cls-a", "1.69"); set("cls-e", "0.318"); set("cls-i", "23.0");
+  });
+  await page.evaluate(() => {
+    const b = [...document.querySelectorAll("button")].find((x) => /Predict orbit class/.test(x.textContent));
+    if (b) b.click();
+  });
+  try {
+    await page.waitForSelector(".report", { timeout: 45000 });
+    await wait(600);
+    report.checks.classifier = await page.evaluate(() => ({
+      verdict: document.querySelector(".report__class")?.textContent,
+      confidence: document.querySelector(".gauge__value")?.textContent,
+      bars: document.querySelectorAll(".report .bars li").length,
+      evidenceRows: document.querySelectorAll(".report .data-table tbody tr").length,
+    }));
+    await page.screenshot({ path: `${OUT}/1366x768-classifier-result.png`, fullPage: true });
+  } catch (error) {
+    report.checks.classifier = `failed: ${error.message}`;
+  }
+  await openView(page, "Catalogue", 1366);
+  const before = await page.evaluate(() => document.querySelector(".catalog__count strong")?.textContent);
+  await page.evaluate(() => {
+    const input = document.querySelector('input[type="search"]');
+    if (!input) return;
+    Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set.call(input, "apollo");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await wait(1500);
+  report.checks.catalogSearch = { before, after: await page.evaluate(() => document.querySelector(".catalog__count strong")?.textContent) };
+  await page.close();
+
+  // WebGL unavailable at the smallest width.
+  const fallback = await browser.newPage();
+  await fallback.setViewport({ width: 320, height: 568 });
+  await fallback.evaluateOnNewDocument(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+      if (String(type).startsWith("webgl")) return null;
+      return original.call(this, type, ...rest);
+    };
+  });
+  await fallback.goto(BASE, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await wait(3000);
+  report.checks.webglFallback = await fallback.evaluate(() => ({
+    message: Boolean(document.querySelector(".scene-fallback")),
+    overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+    catalogUsable: Boolean(document.querySelector(".record-card")),
+  }));
+  await fallback.screenshot({ path: `${OUT}/320x568-no-webgl.png`, fullPage: true });
+  await fallback.close();
+
+  await browser.close();
+  const distinct = new Set(report.hud.map((row) => row.values.join("|")));
+  report.hudAgreement = distinct.size === 1 ? "all viewports identical" : `MISMATCH: ${[...distinct].join(" vs ")}`;
+  fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2));
+  console.log(JSON.stringify({ url: report.url, viewports: report.viewports.length, hudAgreement: report.hudAgreement,
+    hud: report.hud[0], overflow: report.overflow, errors: report.errors.slice(0, 6), checks: report.checks }, null, 2));
+})();
