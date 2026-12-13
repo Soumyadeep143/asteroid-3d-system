@@ -291,3 +291,21 @@ Harness additions, so this cannot slip again:
 
 Result on the current build across twelve viewports: `overflow: []`, `errors: []`, no control
 issues, HUD identical everywhere.
+
+### Performance investigation: what the CLS and TBT actually are
+
+Measured locally with Lighthouse mobile emulation on the current build:
+
+- **CLS 0.085** — two layout shifts, one large (0.0847) that Lighthouse attributes to no node, and a
+  negligible status-bar shift (0.0005). 0.085 is inside Lighthouse's green band (<0.1).
+- **TBT ~148 ms, LCP 2.9 s local / 1.7 s live** — the cost of parsing the 218 kB three.js chunk and
+  initialising the WebGL scene, not of fonts or images.
+- Metric-matched fallback faces were added (`Inter Fallback` / `Grotesk Fallback` with `size-adjust`
+  measured in the browser: Inter 1.0682× Arial, Space Grotesk 1.0799× Arial). CLS was 0.085 before
+  and after in this container, so **no improvement is claimed**: `local("Arial")` does not resolve
+  here — `document.fonts` lists only Inter and Space Grotesk as loaded — so the fallback face never
+  applies in this environment. It stays because it is the standard defence on devices where Arial
+  exists, not because it was measured to help.
+- Next lever, and it needs a decision because it changes the phone experience: mount the canvas on
+  phones only after the first interaction or an idle callback, with the poster frame in place. That
+  should cut TBT materially, at the cost of the orrery not being live the instant the page paints.

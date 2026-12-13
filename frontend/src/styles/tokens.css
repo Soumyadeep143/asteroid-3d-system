@@ -20,6 +20,28 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* Metric-matched fallbacks: the self-hosted faces swap in after first paint,
+   and these keep the fallback's line boxes the same size so the swap does not
+   move the layout. Width ratios measured in the browser: Inter 1.0682x Arial,
+   Space Grotesk 1.0799x Arial. */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial");
+  size-adjust: 106.82%;
+  ascent-override: 96.9%;
+  descent-override: 24.1%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Grotesk Fallback";
+  src: local("Arial");
+  size-adjust: 107.99%;
+  ascent-override: 98.4%;
+  descent-override: 25.2%;
+  line-gap-override: 0%;
+}
+
 :root {
   color-scheme: dark;
 
@@ -56,8 +78,8 @@
   --shadow-2: 0 24px 60px -32px rgba(0, 0, 0, 0.85), 0 0 0 1px var(--line);
   --glow-accent: 0 0 0 1px rgba(92, 225, 208, 0.2), 0 18px 50px -28px rgba(92, 225, 208, 0.45);
 
-  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-ui: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Space Grotesk", "Grotesk Fallback", "Inter", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, monospace;
 
   --nav-h: 64px;
