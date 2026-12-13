@@ -87,7 +87,7 @@
   }
 
   .hud__eyebrow {
-    font-size: 0.6rem;
+    font-size: 0.75rem;
   }
 
   .hud__title {
@@ -95,7 +95,7 @@
   }
 
   .hud__eyebrow {
-    font-size: 0.62rem;
+    font-size: 0.75rem;
   }
 
   .hud__stats {
@@ -112,8 +112,8 @@
   }
 
   .hud-stat__label {
-    font-size: 0.58rem;
-    letter-spacing: 0.04em;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
   }
 
   .hud-stat__value {
@@ -234,7 +234,7 @@
 
   .statusbar {
     gap: 10px;
-    font-size: 0.64rem;
+    font-size: 0.75rem;
   }
 
   .statusbar__group {
@@ -343,7 +343,7 @@
   }
 
   .hud-stat__label {
-    font-size: 0.52rem;
+    font-size: 0.75rem;
   }
 
   .hud-stat__value {
