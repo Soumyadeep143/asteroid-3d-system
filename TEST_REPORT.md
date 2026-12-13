@@ -216,3 +216,24 @@ catalogue search narrows 76,745 → 8,709, WebGL-off fallback usable at 320.
 - Verified after both changes: label-under-panel check clean at 320, 360, 390 and 1366; 23 tests
   pass; screenshots at 390, 768, 1366 and 1920 taken with a fixed 5 s wait rather than a virtual
   time budget, so they show a settled scene.
+
+### Final twelve-viewport run on commit f08289a (current build, local)
+
+```
+$ QA_URL=http://localhost:3000 node scripts/qa-all.js
+{
+  "viewports": 12,
+  "hudAgreement": "all viewports identical",   // 79,089 / 11 / 98.98% / 17,013
+  "overflow": [],                              // no overflow, no panel collision,
+                                               // no label under a panel, no content in padding
+  "errors": [],                                // no console error, no HTTP >= 400
+  "checks": {
+    "classifier": { "verdict": "Amor", "confidence": "93.4%", "bars": 16, "evidenceRows": 5 },
+    "catalogSearch": { "before": "76,745", "after": "8,709" },
+    "webglFallback": { "message": true, "overflow": false, "catalogUsable": true }
+  }
+}
+```
+
+The harness now survives a crashed or detached tab at one viewport: each viewport and the
+interaction block are wrapped, and a failure is recorded in `errors` instead of aborting the run.

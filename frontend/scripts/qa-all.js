@@ -29,7 +29,7 @@ async function openView(page, label, width) {
       if (item) item.click();
     }, label);
   }
-  await wait(650);
+  await wait(500);
 }
 
 (async () => {
@@ -43,7 +43,9 @@ async function openView(page, label, width) {
 
   for (const [w, h] of VIEWPORTS) {
     const name = `${w}x${h}`;
-    const page = await browser.newPage();
+    let page;
+    try {
+      page = await browser.newPage();
     await page.setViewport({ width: w, height: h });
     page.on("console", (m) => {
       if (m.type() === "error") report.errors.push(`${name}: ${m.text().slice(0, 200)}`);
@@ -54,7 +56,7 @@ async function openView(page, label, width) {
     });
     await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.waitForSelector(".stage", { timeout: 30000 }).catch(() => {});
-    await wait(2600);
+    await wait(1800);
     const layering = await page.evaluate(() => {
       const scene = document.querySelector(".stage__scene");
       const z = (el) => { const v = el ? getComputedStyle(el).zIndex : "auto"; return v === "auto" ? null : Number(v); };
@@ -130,9 +132,14 @@ async function openView(page, label, width) {
     }
     report.viewports.push(name);
     await page.close();
+    } catch (error) {
+      report.errors.push(`${name}: run aborted (${error.message.slice(0, 120)})`);
+      if (page) await page.close().catch(() => {});
+    }
   }
 
   // Interactions at 1366.
+  try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1366, height: 768 });
   await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 60000 });
@@ -176,6 +183,9 @@ async function openView(page, label, width) {
   await wait(1500);
   report.checks.catalogSearch = { before, after: await page.evaluate(() => document.querySelector(".catalog__count strong")?.textContent) };
   await page.close();
+  } catch (error) {
+    report.errors.push(`interactions: ${error.message.slice(0, 140)}`);
+  }
 
   // WebGL unavailable at the smallest width.
   const fallback = await browser.newPage();
