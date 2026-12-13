@@ -1,5 +1,5 @@
 {
-  "name": "asteroid-3d-frontend",
+  "name": "asteroid-orbit-lab",
   "version": "0.1.0",
   "private": true,
   "dependencies": {
@@ -14,7 +14,8 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+    "test:ci": "CI=true react-scripts test --watchAll=false"
   },
   "eslintConfig": {
     "extends": [
@@ -33,5 +34,9 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "description": "3D explorer for JPL small-body orbital elements with a Random Forest orbit-class classifier",
+  "engines": {
+    "node": ">=18"
   }
 }
