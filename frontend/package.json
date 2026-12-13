@@ -18,7 +18,8 @@
     "test:ci": "CI=true react-scripts test --watchAll=false",
     "qa": "node scripts/qa-all.js",
     "qa:local": "node scripts/qa-all.js",
-    "qa:labels": "node scripts/qa-labels.js"
+    "qa:labels": "node scripts/qa-labels.js",
+    "qa:android": "node scripts/qa-android-emulation.js"
   },
   "eslintConfig": {
     "extends": [
