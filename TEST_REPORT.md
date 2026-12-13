@@ -126,3 +126,37 @@ Same command, same live URL, default mobile emulation:
 
 The only change between the two runs is `dpr={[1, 1.25]}` on viewports ≤1023 px in `Scene3D.jsx`
 (1.75 elsewhere). Accessibility did not move, so contrast and button-name are still open.
+
+### Third run, after the accessibility and legibility fixes (commits 41eec00, 3773375)
+
+Not yet on the public URL: the Vercel Hobby account hit its 100-deployments-per-day cap at
+19:13:48 IST, so pushes after that create no deployment record. Measured against the production
+build served locally on port 3000, same API:
+
+| Category | Live, 18:38 build (328d949) | Local, current build (3773375) |
+| --- | --- | --- |
+| Performance | 69 | 55 |
+| Accessibility | 91 | 100 |
+| Best practices | 96 | 93 |
+| SEO | 92 | 100 |
+
+The two numbers are not like for like: the live figure comes through Vercel's CDN, the local one
+from `python3 -m http.server`. What the local run does establish is that the accessibility
+failures named above are gone — `button-name`, `color-contrast` and `robots-txt` all score 1 now —
+and SEO reached 100 with a real robots.txt and sitemap.
+
+Still failing, with its cause: `font-size` reports ~32% of text under 12 px. The remainder is the
+canvas overlay labels and the SVG annotation text inside the orbit schematic, both graphic
+annotations rather than body copy. Every stylesheet declaration below 12 px was raised; what is
+left is set in pixels on the drawing layers.
+
+Best practices fell from 96 to 93 between the two environments, which I have not diagnosed and
+will not attribute to the code until a deployment lands and the same URL can be compared.
+
+## Deployment status of these commits
+
+| Commit | Content | Deployed? |
+| --- | --- | --- |
+| 328d949 | Lighthouse delta note | yes, live 18:38 |
+| 41eec00 | accessible names, contrast, legibility, robots, poster frame, hidden-tab pause, malformed record, calibration statement | pushed, no deployment (quota) |
+| 3773375 | remaining sub-12 px labels raised | pushed, no deployment (quota) |

@@ -54,7 +54,13 @@
 
 ## Status at the end of this pass
 
-**FIXING.** The four-view redesign is built, deployed and verified on the production URL at all
-twelve viewports (identical HUD values, no overflow). Touch targets are fixed. Lighthouse mobile and
-desktop have not been run, so no measured performance or accessibility score exists yet; that is the
-remaining gate before this can be called VERIFIED.
+**IMPLEMENTING.** The live URL serves commit 328d949 (bundle main.af060aab.js, verified 19:16 IST).
+Commits 41eec00 and 3773375 are pushed but not deployed: the Vercel Hobby account reached its
+100-deployments-per-day cap at 19:13:48 IST and pushes now create no deployment record. The next
+slot frees at 16:08 IST on 14 December.
+
+Verified on the deployed build: twelve viewports with identical HUD values and no overflow, mobile
+Lighthouse 69 / 91 / 96 / 92. Verified on the current build locally: accessibility 100, SEO 100,
+button-name, color-contrast and robots-txt all passing, twelve viewports still agreeing with the
+API. Desktop Lighthouse has not been run. `font-size` still fails on the canvas and SVG annotation
+text.
