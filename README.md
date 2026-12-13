@@ -10,6 +10,18 @@ distribution and the neighbouring records that support each prediction.
 | **API** | https://asteroid-3d-api.onrender.com ([docs](https://asteroid-3d-api.onrender.com/docs), [health](https://asteroid-3d-api.onrender.com/health)) |
 | **Stack** | React 18 + Three.js (react-three-fiber) · FastAPI + scikit-learn · Vercel + Render |
 
+### Readiness
+
+| | |
+|---|---|
+| **Status** | IMPLEMENTING - backend deployed; frontend changes verified against a local production build and the live API, not against the live site |
+| **Live frontend** | commit f08289a, bundle `main.b9dd2a7d.js` |
+| **Why newer pushes are not deployed** | Account build rate limit. The GitHub commit status on every pushed SHA reads `context: Vercel, state: failure`, target `https://vercel.com/soumyadeep143s-projects?upgradeToPro=build-rate-limit`. A refused build creates no deployment record. |
+| **Verified where** | twelve viewports, HUD agreement, interaction checks and the no-WebGL path on the current build (`npm run qa`); diagram labels (`npm run qa:labels`); frontend 32 tests, backend 20 tests |
+| **Not claimed** | any absolute performance figure from this host, and any lower-end Android figure until it comes from a quiet host or a device |
+
+Operational lesson, in one line: the deployment list is not a health check, the commit status on the pushed SHA is.
+
 ![Console](docs/console-desktop.png)
 
 ## What it does

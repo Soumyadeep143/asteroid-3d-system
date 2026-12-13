@@ -66,13 +66,19 @@ Checked 14 December 02:08 IST.
 `asteroid-3d-api.onrender.com` minutes after the commit that added it, with the same repository and
 the same push.
 
-**What this rules out.** The earlier note about the Hobby 100-deployments-per-day cap was wrong for
-this case: that limit (`api-deployments-free-per-day`) counts deployments created through the Vercel
-API or CLI, not deployments created by a git push. Two other projects on the same account deployed
-from plain pushes tonight while this one created nothing, so the fault is per-repository: either the
-repo is not granted to the Vercel GitHub App or this project's git connection is missing. It is not
-something this repository can fix from inside, and no deployment has been created by hand to work
-around it.
+**Why no deployment is created.** The GitHub commit status says it plainly. For every push after
+f08289a the Vercel status on the commit is `failure`, with the target URL
+
+    https://vercel.com/soumyadeep143s-projects?upgradeToPro=build-rate-limit
+
+so the webhook reaches Vercel, Vercel refuses the build at the account level, and a refused build
+creates no deployment record. f08289a carries `success` with a deployment URL, which is the last
+build that was allowed. This is not a broken git link, not a missing GitHub App grant, and not the
+per-day deployment cap: it is a build rate limit on the account.
+
+Check any commit with:
+
+    GET https://api.github.com/repos/Soumyadeep143/asteroid-3d-system/commits/<sha>/status
 
 **Status: IMPLEMENTING.** Everything after f08289a is verified against a local production build
 (`REACT_APP_API_BASE_URL=https://asteroid-3d-api.onrender.com`, served on :3000 because the API's
