@@ -5,6 +5,51 @@ import { ellipsePoint, orbitShape, projectToBox } from "../scene/orbit";
 const W = 320;
 const H = 188;
 
+// Label placement. The body marker's position is data and never moves; the
+// label is what gives way. Each candidate is tested against the Sun's glow and
+// the body marker, and the first clear one wins.
+const LABEL_W = 56;
+
+function labelBox(x, y, anchor) {
+  if (anchor === "start") return [x, y - 12, x + LABEL_W, y + 4];
+  if (anchor === "end") return [x - LABEL_W, y - 12, x, y + 4];
+  return [x - LABEL_W / 2, y - 12, x + LABEL_W / 2, y + 4];
+}
+
+function clearOf(box, cx, cy, radius) {
+  const nx = Math.max(box[0], Math.min(cx, box[2]));
+  const ny = Math.max(box[1], Math.min(cy, box[3]));
+  return Math.hypot(nx - cx, ny - cy) > radius;
+}
+
+function insideBox(box, width, height) {
+  return box[0] >= 2 && box[2] <= width - 2 && box[1] >= 2 && box[3] <= height - 2;
+}
+
+function placeLabel(candidates, avoid, width, height) {
+  let fallback = candidates[0];
+  let bestGap = -Infinity;
+  for (const candidate of candidates) {
+    const box = labelBox(candidate.x, candidate.y, candidate.anchor);
+    if (!insideBox(box, width, height)) continue;
+    const clear = avoid.every(([cx, cy, radius]) => clearOf(box, cx, cy, radius));
+    if (clear) return candidate;
+    const gap = Math.min(
+      ...avoid.map(([cx, cy]) => {
+        const nx = Math.max(box[0], Math.min(cx, box[2]));
+        const ny = Math.max(box[1], Math.min(cy, box[3]));
+        return Math.hypot(nx - cx, ny - cy);
+      })
+    );
+    if (gap > bestGap) {
+      bestGap = gap;
+      fallback = candidate;
+    }
+  }
+  return fallback;
+}
+
+
 // Scale drawing of one orbit from its own a and e, with the Sun at the focus.
 // The ellipse is the conic section the elements describe, not a decoration.
 export default function OrbitSchematic({ record, compact = false }) {
@@ -26,9 +71,47 @@ export default function OrbitSchematic({ record, compact = false }) {
   const perihelion = box.toSvg(ellipsePoint(shape, 0));
   const aphelion = box.toSvg(ellipsePoint(shape, Math.PI));
   const body = box.toSvg(ellipsePoint(shape, 0.9));
-  // A small perihelion sits close to the Sun, so its label goes above the point
-  // instead of beside it, where it would land in the Sun's glow.
+  // A small perihelion sits close to the Sun, so its label prefers the space
+  // above the point; otherwise it prefers the space beside it.
   const perihelionCrowded = Math.abs(perihelion.x - sunX) < 60;
+  const avoid = [
+    [sunX, sunY, 20],
+    [body.x, body.y, 11],
+  ];
+  const beside = { x: perihelion.x + 10, y: perihelion.y + 4, anchor: "start" };
+  const above = { x: perihelion.x, y: Math.max(14, perihelion.y - 16), anchor: "middle" };
+  const below = { x: perihelion.x, y: perihelion.y + 22, anchor: "middle" };
+  const other = { x: perihelion.x - 10, y: perihelion.y + 4, anchor: "end" };
+  // At extreme eccentricity the perihelion sits almost on the Sun and every
+  // nearby slot is inside the glow, so the last candidates sit further out
+  // along the same direction.
+  const dirX = perihelion.x - sunX;
+  const dirY = perihelion.y - sunY;
+  const norm = Math.hypot(dirX, dirY) || 1;
+  const farX = sunX + (dirX / norm) * 44;
+  const farY = sunY + (dirY / norm) * 44;
+  const far = [
+    { x: farX, y: farY + 4, anchor: "middle" },
+    { x: farX, y: farY - 18, anchor: "middle" },
+    { x: farX, y: farY + 24, anchor: "middle" },
+  ];
+  const qLabel = placeLabel(
+    (perihelionCrowded ? [above, below, beside, other] : [beside, above, below, other]).concat(far),
+    avoid,
+    W,
+    H
+  );
+  const qLabelMax = placeLabel(
+    [
+      { x: aphelion.x - 10, y: aphelion.y + 4, anchor: "end" },
+      { x: aphelion.x, y: aphelion.y - 16, anchor: "middle" },
+      { x: aphelion.x + 10, y: aphelion.y + 4, anchor: "start" },
+      { x: aphelion.x, y: aphelion.y + 22, anchor: "middle" },
+    ],
+    avoid,
+    W,
+    H
+  );
 
   return (
     <div className={`schematic ${compact ? "schematic--compact" : ""}`}>
@@ -57,24 +140,12 @@ export default function OrbitSchematic({ record, compact = false }) {
         <circle cx={body.x} cy={body.y} r="7" fill={color} opacity="0.18" />
         <circle cx={perihelion.x} cy={perihelion.y} r="2" fill="rgba(232,238,247,0.75)" />
         <circle cx={aphelion.x} cy={aphelion.y} r="2" fill="rgba(232,238,247,0.35)" />
-        {/* The Sun sits at the focus, close to perihelion for a low-eccentricity
-            orbit, and the body is drawn near perihelion. So q and Q are placed
-            outside the ellipse on their own side, vertically centred on their
-            point, and the Sun is labelled below itself. */}
-        <text
-          x={perihelionCrowded ? perihelion.x : perihelion.x + 10}
-          y={perihelionCrowded ? Math.max(14, perihelion.y - 16) : perihelion.y + 4}
-          className="schematic__label"
-          textAnchor={perihelionCrowded ? "middle" : perihelion.x > W - 70 ? "end" : "start"}
-        >
+        {/* The Sun sits at the focus, so its glow and the body marker crowd the
+            perihelion side. The label gives way, never the marker. */}
+        <text x={qLabel.x} y={qLabel.y} className="schematic__label" textAnchor={qLabel.anchor}>
           q {formatNumber(shape.perihelion, 2)}
         </text>
-        <text
-          x={aphelion.x - 10}
-          y={aphelion.y + 4}
-          className="schematic__label"
-          textAnchor={aphelion.x < 80 ? "start" : "end"}
-        >
+        <text x={qLabelMax.x} y={qLabelMax.y} className="schematic__label" textAnchor={qLabelMax.anchor}>
           Q {formatNumber(shape.aphelion, 2)}
         </text>
         <text x={sunX} y={Math.min(H - 6, sunY + 30)} className="schematic__label" textAnchor="middle">
