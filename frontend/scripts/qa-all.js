@@ -55,6 +55,25 @@ async function openView(page, label, width) {
     await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.waitForSelector(".stage", { timeout: 30000 }).catch(() => {});
     await wait(2600);
+    const layering = await page.evaluate(() => {
+      const scene = document.querySelector(".stage__scene");
+      const z = (el) => { const v = el ? getComputedStyle(el).zIndex : "auto"; return v === "auto" ? null : Number(v); };
+      const sceneZ = z(scene);
+      const unsafe = [];
+      for (const label of document.querySelectorAll(".scene-label")) {
+        const r = label.getBoundingClientRect();
+        if (r.width < 2) continue;
+        for (const panel of document.querySelectorAll(".hud, .stage__controls, .stage__legend, .stage__hint")) {
+          const p = panel.getBoundingClientRect();
+          const hit = !(r.right < p.left || r.left > p.right || r.bottom < p.top || r.top > p.bottom);
+          if (!hit) continue;
+          const panelZ = z(panel);
+          if (!(sceneZ !== null && panelZ !== null && panelZ > sceneZ)) unsafe.push({ label: label.textContent.trim().slice(0, 32), panel: panel.className });
+        }
+      }
+      return { sceneZ, unsafe };
+    });
+    if (layering.unsafe.length) report.overflow.push({ viewport: name, view: "label-over-panel", ...layering });
     report.hud.push({
       viewport: name,
       values: await page.evaluate(() => [...document.querySelectorAll(".hud-stat__value")].map((el) => el.textContent.trim())),

@@ -108,7 +108,7 @@
 }
 
 .gauge__unit {
-  font-size: 0.5em;
+  font-size: 0.75rem;
   margin-left: 1px;
   color: var(--muted);
 }
@@ -216,7 +216,7 @@
 
 .schematic__label {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 0.04em;
   fill: rgba(190, 208, 230, 0.62);
 }
