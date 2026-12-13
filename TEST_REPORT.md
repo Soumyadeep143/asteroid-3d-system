@@ -325,3 +325,25 @@ this build because one map is missing inside drei's dependency tree
 so there are no per-module numbers. Getting them needs either a webpack stats dump (not available
 without ejecting) or replacing drei's Html and OrbitControls with first-party equivalents and
 measuring the difference, which is a real change rather than a tweak.
+
+### Lever 3: the unattributed shift, found
+
+Recording every `layout-shift` entry in the browser with its source nodes, against the live build
+with Lighthouse's conditions reproduced over CDP (150 ms latency, 1.6 Mbps, 4× CPU throttle),
+produced this:
+
+```
+[{"value":0.0514,"time":1774,"sources":[
+   {"tag":"FOOTER","cls":"statusbar","prevY":814,"nextY":0,"prevH":30,"nextH":0},
+   {"tag":"DIV","cls":"catalog__count","prevY":503,"nextY":503,"prevH":15,"nextH":15},
+   {"tag":"SPAN","cls":"hud-stat__unit","prevY":151,"nextY":150,"prevH":16,"nextH":16}]},
+ {"value":0.0004,"time":2009,"sources":[...]}]
+```
+
+So the largest shift is the status bar: it sits at y=814 with height 30 on first paint and then has
+no box at all, which moves everything above it. That is the mobile orrery's viewport-derived height
+(`calc(100svh - nav - status)`) resolving after the first paint, not the fonts and not the canvas.
+The smaller entry is a 1 px HUD unit shift in the same reflow.
+
+Fix direction, not yet done: make the phone layout's height content-driven instead of
+`100svh`-driven, so the footer's position does not depend on when the viewport unit resolves.
