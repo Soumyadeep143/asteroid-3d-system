@@ -18,6 +18,7 @@ const ELEMENT_ROWS = [
   ["aphelion_distance", "Aphelion Q", "AU", 4],
   ["H", "Absolute mag. H", "", 2],
   ["num_obs", "Observations", "", 0],
+  ["epoch", "Element epoch (JD)", "", 1],
 ];
 
 export default function DetailPanel({ record, onFocus, onUseForPrediction, variant = "rail" }) {
@@ -106,8 +107,9 @@ export default function DetailPanel({ record, onFocus, onUseForPrediction, varia
           </table>
         </div>
         <p className="hint">
-          Elements as shipped in the dataset export. The orbit drawn above is the two-body solution for this element
-          set.
+          Elements and epoch as shipped in the JPL export; the epoch is the Julian date the elements refer to. The
+          orbit drawn above is the two-body solution for this element set at that epoch — it is not an ephemeris and
+          does not model perturbations.
         </p>
       </section>
     </article>

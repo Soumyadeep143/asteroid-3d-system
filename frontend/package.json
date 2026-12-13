@@ -42,6 +42,7 @@
     "node": ">=18"
   },
   "devDependencies": {
+    "lighthouse": "^12.8.2",
     "puppeteer-core": "^23.11.1"
   }
 }

@@ -74,3 +74,38 @@ File sizes after gzip:
 
 The one warning is pre-existing: a missing source map inside drei's `@mediapipe/tasks-vision`
 dependency. Three.js stays out of the first load.
+
+## Lighthouse (measured 13 December 2026)
+
+```
+$ CHROME_PATH=/usr/bin/google-chrome npx lighthouse https://asteroid-orbit-lab.vercel.app/ \
+    --only-categories=performance,accessibility,best-practices,seo \
+    --chrome-flags="--headless=new --no-sandbox --enable-unsafe-swiftshader" \
+    --output=json --output-path=/tmp/lh-mobile.json --quiet
+```
+
+Default Lighthouse mobile emulation, live production URL:
+
+| Category | Score |
+| --- | --- |
+| Performance | 58 |
+| Accessibility | 91 |
+| Best practices | 96 |
+| SEO | 92 |
+
+Metrics as Lighthouse reported them: FCP 1.2 s, LCP 2.7 s, Speed Index 2.6 s, TBT ~155 ms,
+CLS 0.185, total page weight 379 KiB, root document 10 ms.
+
+Failed audits worth naming:
+
+- `color-contrast` — fails. Muted text (`--muted` / `--faint`) on the dark panels does not reach
+  4.5:1 everywhere.
+- `button-name` — at least one button has no accessible name.
+- `unused-javascript` — estimated 132 KiB, which is the lazy three.js chunk loading for the scene.
+- `cumulative-layout-shift` 0.185 — the self-hosted fonts swap after first paint.
+
+Not yet fixed. The levers named for the next run, in order: lower the device pixel ratio cap on
+phones (currently `dpr={[1, 1.75]}`), hold a poster frame until the canvas is interactive, and pause
+the animation loop when the tab is hidden. None has been applied or measured yet.
+
+Desktop Lighthouse has not been run.
