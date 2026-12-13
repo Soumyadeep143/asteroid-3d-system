@@ -32,6 +32,9 @@ ALLOWED_ORIGINS = [
     if origin.strip()
 ]
 
+# Optional regex for origins that change per deployment, such as Vercel previews.
+ALLOWED_ORIGIN_REGEX = _env("ALLOWED_ORIGIN_REGEX", r"^https://[a-z0-9-]+\.vercel\.app$")
+
 MAX_PAGE_SIZE = int(_env("MAX_PAGE_SIZE", "200"))
 DEFAULT_PAGE_SIZE = int(_env("DEFAULT_PAGE_SIZE", "50"))
 NEIGHBOUR_K = int(_env("NEIGHBOUR_K", "200"))

@@ -56,6 +56,7 @@ app.add_middleware(
     allow_origins=_origins,
     # Credentials cannot be combined with a wildcard origin; this API uses none.
     allow_credentials="*" not in _origins,
+    allow_origin_regex=config.ALLOWED_ORIGIN_REGEX or None,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
