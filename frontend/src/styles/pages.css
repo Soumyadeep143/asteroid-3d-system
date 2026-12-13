@@ -1,0 +1,224 @@
+/* Page scaffolding shared by Catalogue, Classifier and Method. */
+
+.page {
+  width: 100%;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: clamp(20px, 2.4vw, 40px) var(--gutter) clamp(32px, 4vw, 64px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 2vw, 30px);
+}
+
+.page__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  padding-bottom: clamp(12px, 1.6vw, 22px);
+  border-bottom: 1px solid var(--line);
+}
+
+.page__eyebrow {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.page__title {
+  font-size: var(--step-3);
+  line-height: 1.14;
+  max-width: 30ch;
+}
+
+.page__lede {
+  margin-top: 10px;
+  max-width: 72ch;
+  color: var(--muted);
+  font-size: var(--step-1);
+  line-height: 1.6;
+}
+
+/* Catalogue layout ------------------------------------------------------- */
+
+.catalog-layout {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+
+.catalog-layout__main {
+  min-width: 0;
+}
+
+.catalog {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.catalog__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+  justify-content: space-between;
+}
+
+.catalog__count {
+  font-size: var(--step-0);
+  color: var(--muted);
+}
+
+.catalog__count strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 600;
+}
+
+.catalog__sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.catalog__sort .select {
+  min-width: 190px;
+}
+
+.catalog__table tbody tr {
+  cursor: pointer;
+}
+
+.catalog__table tbody tr.is-selected {
+  background: rgba(92, 225, 208, 0.08);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.row-id {
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  padding: 4px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.row-id:hover {
+  background: rgba(92, 225, 208, 0.14);
+  color: #c9fff7;
+}
+
+.th-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 2px 0;
+  cursor: pointer;
+}
+
+.th-sort:hover {
+  color: var(--ink);
+}
+
+.th-sort__arrow {
+  font-size: 0.7em;
+  opacity: 0.25;
+}
+
+.th-sort__arrow.is-active {
+  opacity: 1;
+  color: var(--accent);
+}
+
+/* Mobile record cards ---------------------------------------------------- */
+
+.record-cards {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.record-cards.is-stale {
+  opacity: 0.55;
+}
+
+.record-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: rgba(12, 19, 31, 0.8);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.record-card--selected {
+  border-color: var(--line-glow);
+  background: rgba(92, 225, 208, 0.1);
+}
+
+.record-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.record-card__id {
+  font-family: var(--font-mono);
+  font-size: var(--step-0);
+  color: var(--ink);
+}
+
+.record-card__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--ink-2);
+}
+
+.record-card__grid em {
+  font-style: normal;
+  color: var(--faint);
+  margin-right: 4px;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding-top: 6px;
+}
+
+.pagination__label {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}

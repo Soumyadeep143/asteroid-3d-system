@@ -3,21 +3,29 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#05070a" />
+    <meta name="theme-color" content="#04060c" />
     <meta
       name="description"
-      content="Asteroid Orbit Lab: explore 79,000 JPL small-body orbital elements in 3D and classify orbit families with a Random Forest model that reports its confidence and evidence."
+      content="Asteroid Orbit Lab: a 3D orrery over 79,089 JPL small-body orbital elements, with an orbit-class classifier that reports its confidence, its neighbours and its limits."
     />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="https://asteroid-orbit-lab.vercel.app/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Asteroid Orbit Lab" />
+    <meta property="og:title" content="Asteroid Orbit Lab · small-body orbital intelligence" />
+    <meta
+      property="og:description"
+      content="Explore 79,089 small-body orbits in 3D and classify them from a, e and i, with the evidence the model used."
+    />
+    <meta property="og:url" content="https://asteroid-orbit-lab.vercel.app/" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+
     <title>Asteroid Orbit Lab · 3D orbits and orbit-class prediction</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
   </head>
   <body>
-    <noscript>This dashboard renders the orbital view with WebGL and needs JavaScript enabled.</noscript>
+    <noscript>This console draws the orbital view with WebGL and needs JavaScript enabled.</noscript>
     <div id="root"></div>
   </body>
 </html>

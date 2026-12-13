@@ -1,5 +1,8 @@
 import React from "react";
-import { classColor, classLabel, formatNumber } from "../constants";
+import { REFERENCE_BY_FAMILY } from "../assets/references";
+import { classColor, classFamily, classLabel, formatNumber } from "../constants";
+import Figure from "./Figure";
+import OrbitSchematic from "./OrbitSchematic";
 import { EmptyBlock } from "./States";
 
 const ELEMENT_ROWS = [
@@ -17,77 +20,96 @@ const ELEMENT_ROWS = [
   ["num_obs", "Observations", "", 0],
 ];
 
-export default function DetailPanel({ record, onFocus, onUseForPrediction }) {
+export default function DetailPanel({ record, onFocus, onUseForPrediction, variant = "rail" }) {
   if (!record) {
     return (
-      <div className="panel__body">
+      <div className="detail detail--empty">
         <EmptyBlock
           title="No object selected"
-          detail="Pick a record from the catalog or click a marker in the scene to inspect its elements."
+          detail="Pick a record from the catalogue, or click a marker in the scene, to inspect its elements."
         />
       </div>
     );
   }
 
-  const flags = [
-    record.neo === 1 && "NEO",
-    record.pha === 1 && "PHA",
-    record.one_km_neo === 1 && ">1 km",
-  ].filter(Boolean);
+  const family = classFamily(record.orbit_class);
+  const reference = REFERENCE_BY_FAMILY[family];
+  const flags = [record.neo === 1 && "NEO", record.pha === 1 && "PHA", record.one_km_neo === 1 && ">1 km"].filter(
+    Boolean
+  );
 
   return (
-    <div className="panel__body">
-      <section className="section">
-        <div className="section__head">
-          <h2 className="section__title">Record #{record.id}</h2>
-          <span className="badge" style={{ color: classColor(record.orbit_class), borderColor: classColor(record.orbit_class) }}>
-            {classLabel(record.orbit_class)}
-          </span>
+    <article className={`detail detail--${variant}`}>
+      <header className="detail__head">
+        <div>
+          <span className="detail__eyebrow">Record</span>
+          <h2 className="detail__title">#{record.id}</h2>
         </div>
-        <p className="record__fullclass" title={record.orbit_class}>
-          {record.orbit_class}
-        </p>
-        <div className="flags">
-          {flags.length ? (
-            flags.map((flag) => (
-              <span key={flag} className="flag">
-                {flag}
-              </span>
-            ))
-          ) : (
-            <span className="flag flag--muted">No NEO / PHA flags</span>
-          )}
-        </div>
-        <div className="actions">
-          <button type="button" className="btn" onClick={() => onFocus(record)}>
-            Focus in scene
-          </button>
-          <button type="button" className="btn btn--primary" onClick={() => onUseForPrediction(record)}>
-            Classify these elements
-          </button>
-        </div>
-      </section>
+        <span className="class-tag class-tag--lg" style={{ "--tag": classColor(record.orbit_class) }}>
+          {classLabel(record.orbit_class)}
+        </span>
+      </header>
 
-      <section className="section">
-        <h2 className="section__title">Orbital elements</h2>
-        <table className="elements">
-          <tbody>
-            {ELEMENT_ROWS.map(([field, label, unit, digits]) => (
-              <tr key={field}>
-                <th scope="row">{label}</th>
-                <td>
-                  {formatNumber(record[field], digits)}
-                  {unit ? <span className="elements__unit"> {unit}</span> : null}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <p className="detail__fullclass">{record.orbit_class}</p>
+
+      <div className="flags">
+        {flags.length ? (
+          flags.map((flag) => (
+            <span key={flag} className="flag">
+              {flag}
+            </span>
+          ))
+        ) : (
+          <span className="flag flag--muted">No NEO / PHA flags</span>
+        )}
+      </div>
+
+      <div className="detail__actions">
+        <button type="button" className="btn" onClick={() => onFocus(record)}>
+          Focus in scene
+        </button>
+        <button type="button" className="btn btn--primary" onClick={() => onUseForPrediction(record)}>
+          Classify these elements
+        </button>
+      </div>
+
+      <OrbitSchematic record={record} />
+
+      {variant === "page" ? (
+        <Figure
+          image={{
+            ...reference,
+            caption: `${reference.caption} Shown as a reference body for the ${classLabel(
+              record.orbit_class
+            )} family, not as an image of record #${record.id}.`,
+          }}
+          ratio="16 / 9"
+        />
+      ) : null}
+
+      <section className="detail__section">
+        <h3 className="subhead">Orbital elements</h3>
+        <div className="table-wrap">
+          <table className="data-table data-table--compact elements">
+            <caption className="sr-only">Orbital elements for record {record.id}</caption>
+            <tbody>
+              {ELEMENT_ROWS.map(([field, label, unit, digits]) => (
+                <tr key={field}>
+                  <th scope="row">{label}</th>
+                  <td className="num">
+                    {formatNumber(record[field], digits)}
+                    {unit ? <span className="elements__unit"> {unit}</span> : null}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <p className="hint">
-          Elements as shipped in the dataset export. The orbit drawn in the scene is the two-body solution for this
-          element set.
+          Elements as shipped in the dataset export. The orbit drawn above is the two-body solution for this element
+          set.
         </p>
       </section>
-    </div>
+    </article>
   );
 }

@@ -7,17 +7,23 @@ export default function StatusBar({ summary, health, sceneStats }) {
   const markers = sceneStats ? sceneStats.markers : 0;
 
   return (
-    <footer className="status-bar">
-      <span className="status-bar__item">dataset {rows} records · no designations in source</span>
-      <span className="status-bar__item">
-        scene {rendered} orbits · {markers} markers
-      </span>
-      <span className="status-bar__item">api {API_BASE.replace(/^https?:\/\//, "")}</span>
-      <span className="status-bar__item status-bar__item--right">
-        {health.data && health.data.dataset_rows
-          ? `health ok · ${health.data.uptime_seconds}s up`
-          : "health unknown"}
-      </span>
+    <footer className="statusbar">
+      <div className="statusbar__group">
+        <span className="statusbar__item">
+          dataset <strong>{rows}</strong> records
+        </span>
+        <span className="statusbar__item">
+          scene <strong>{rendered}</strong> orbits · <strong>{markers}</strong> markers
+        </span>
+      </div>
+      <div className="statusbar__group statusbar__group--right">
+        <span className="statusbar__item">api {API_BASE.replace(/^https?:\/\//, "")}</span>
+        <span className="statusbar__item">
+          {health.data && health.data.dataset_rows
+            ? `health ok · ${Math.round(health.data.uptime_seconds)}s up`
+            : "health unknown"}
+        </span>
+      </div>
     </footer>
   );
 }

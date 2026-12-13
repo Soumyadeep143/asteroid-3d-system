@@ -1,25 +1,48 @@
 // Presentation constants. Orbit-class names and element values come from the API;
-// only colours, display labels and planet reference data live here.
+// only colours, display labels, class families and planet reference data live here.
 
 export const CLASS_COLORS = {
-  MBA: "#4f9cf9",
-  Hungaria: "#6ee7b7",
-  "Object with perihelion distance < 1.665 AU": "#c084fc",
-  Apollo: "#f59e0b",
-  Amor: "#f472b6",
-  Phocaea: "#38bdf8",
-  "Jupiter Trojan": "#a3e635",
-  Hilda: "#fb923c",
-  "Distant Object": "#94a3b8",
-  Aten: "#f87171",
-  Atira: "#facc15",
+  MBA: "#5aa9ff",
+  Hungaria: "#5fe3c0",
+  "Object with perihelion distance < 1.665 AU": "#b48cf2",
+  Apollo: "#ffb020",
+  Amor: "#ff7aa2",
+  Phocaea: "#49c9f0",
+  "Jupiter Trojan": "#b6e05a",
+  Hilda: "#ff8f4d",
+  "Distant Object": "#9fb0c8",
+  Aten: "#ff6b6b",
+  Atira: "#ffd93d",
 };
 
 export const CLASS_LABELS = {
   "Object with perihelion distance < 1.665 AU": "q < 1.665 AU",
 };
 
-export const FALLBACK_COLOR = "#8b949e";
+export const FALLBACK_COLOR = "#8b98ad";
+
+// Families group the eleven orbit classes into the four dynamical settings the
+// console illustrates with reference imagery.
+export const CLASS_FAMILY = {
+  MBA: "belt",
+  Hungaria: "belt",
+  Phocaea: "belt",
+  Hilda: "belt",
+  "Object with perihelion distance < 1.665 AU": "belt",
+  Apollo: "neo",
+  Amor: "neo",
+  Aten: "neo",
+  Atira: "neo",
+  "Jupiter Trojan": "trojan",
+  "Distant Object": "distant",
+};
+
+export const FAMILY_LABELS = {
+  belt: "Main belt",
+  neo: "Near-Earth",
+  trojan: "Jupiter Trojan",
+  distant: "Distant object",
+};
 
 export function classColor(name) {
   return CLASS_COLORS[name] || FALLBACK_COLOR;
@@ -27,6 +50,10 @@ export function classColor(name) {
 
 export function classLabel(name) {
   return CLASS_LABELS[name] || name;
+}
+
+export function classFamily(name) {
+  return CLASS_FAMILY[name] || "belt";
 }
 
 // Nominal semi-major axes in AU. Distances are true to scale in the scene;
@@ -81,3 +108,17 @@ export function formatNumber(value, digits = 3) {
   if (abs !== 0 && (abs < 0.001 || abs >= 100000)) return value.toExponential(2);
   return value.toFixed(digits);
 }
+
+export function formatCompact(value) {
+  if (value === null || value === undefined || Number.isNaN(value)) return "—";
+  return Number(value).toLocaleString("en-US");
+}
+
+export const SORT_OPTIONS = [
+  { value: "a:asc", label: "a, ascending" },
+  { value: "a:desc", label: "a, descending" },
+  { value: "e:desc", label: "e, descending" },
+  { value: "i:desc", label: "i, descending" },
+  { value: "H:asc", label: "H (brightest first)" },
+  { value: "id:asc", label: "record id" },
+];

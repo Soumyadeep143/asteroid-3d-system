@@ -1,0 +1,345 @@
+/* Breakpoints. The layout classes are set from JS media queries, and these
+   rules adapt density and navigation for the same ranges so the two agree. */
+
+@media (min-width: 1600px) {
+  .orrery--desktop {
+    grid-template-columns: 320px minmax(0, 1fr) 400px;
+  }
+}
+
+@media (max-width: 1440px) {
+  .orrery--desktop {
+    grid-template-columns: 288px minmax(0, 1fr) 352px;
+  }
+  .hud {
+    width: min(392px, calc(100% - 28px));
+  }
+  .stage__controls {
+    max-width: calc(100% - 420px);
+  }
+}
+
+@media (max-width: 1279px) {
+  .orrery--tablet {
+    grid-template-columns: 264px minmax(0, 1fr);
+  }
+  .hud {
+    width: min(360px, calc(100% - 28px));
+    padding: 14px 14px 12px;
+  }
+  .hud__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hud__title {
+    font-size: var(--step-1);
+  }
+  .stage__controls {
+    max-width: calc(100% - 400px);
+  }
+  .catalog-layout {
+    grid-template-columns: 264px minmax(0, 1fr);
+  }
+  .classifier-grid {
+    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+  }
+  .model-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Tablet and below: the rail becomes a drawer, so the nav collapses too. */
+@media (max-width: 1023px) {
+  .nav__links {
+    display: none;
+  }
+  .nav__menu {
+    display: inline-flex;
+  }
+  .status__label {
+    display: none;
+  }
+  .status {
+    padding: 6px 8px;
+  }
+
+  .orrery--mobile {
+    height: auto;
+    min-height: calc(100svh - var(--nav-h) - var(--status-h));
+  }
+
+  .stage {
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    min-height: 300px;
+  }
+
+  .hud {
+    top: 10px;
+    left: 10px;
+    width: calc(100% - 20px);
+    padding: 10px 12px;
+    border-radius: var(--radius);
+  }
+
+  .hud__head {
+    margin-bottom: 8px;
+  }
+
+  .hud__title {
+    display: none;
+  }
+
+  .hud__eyebrow {
+    font-size: 0.62rem;
+  }
+
+  .hud__stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .hud-stat:nth-child(4) {
+    display: none;
+  }
+
+  .hud-stat {
+    padding: 6px 7px;
+  }
+
+  .hud-stat__label {
+    font-size: 0.58rem;
+    letter-spacing: 0.04em;
+  }
+
+  .hud-stat__value {
+    font-size: 0.92rem;
+  }
+
+  .hud-stat__hint {
+    display: none;
+  }
+
+  .stage__controls {
+    top: auto;
+    bottom: 12px;
+    left: 10px;
+    right: 10px;
+    max-width: none;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .stage__controls::-webkit-scrollbar {
+    display: none;
+  }
+
+  .segmented {
+    flex: none;
+  }
+
+  .stage__legend,
+  .stage__hint,
+  .stage__note {
+    display: none;
+  }
+
+  .segmented__full {
+    display: none;
+  }
+
+  .segmented__short {
+    display: inline;
+  }
+
+  .segmented__item {
+    min-height: 34px;
+    padding: 0 11px;
+    font-size: 0.78rem;
+  }
+
+  .catalog-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalog__table {
+    display: none;
+  }
+
+  .catalog__table tbody tr {
+    cursor: default;
+  }
+
+  .record-cards {
+    display: flex;
+  }
+
+  .catalog__bar {
+    align-items: center;
+    gap: 10px;
+  }
+
+  .catalog__sort {
+    margin-left: 0;
+  }
+
+  .catalog__sort .select {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .classifier-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card--form {
+    position: static;
+  }
+
+  .method-hero,
+  .method-block--split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .method-hero__figure {
+    order: -1;
+  }
+
+  .page__title {
+    font-size: var(--step-2);
+  }
+
+  .page__lede {
+    font-size: var(--step-0);
+  }
+
+  .statusbar {
+    gap: 10px;
+    font-size: 0.64rem;
+  }
+
+  .statusbar__group {
+    gap: 10px;
+  }
+
+  .statusbar__item:nth-child(2) {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --gutter: 12px;
+  }
+
+  .nav__inner {
+    gap: 10px;
+    min-height: 58px;
+  }
+
+  .brand__sub {
+    display: none;
+  }
+
+  .page {
+    padding: 18px 12px 40px;
+  }
+
+  .page__head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .field-grid,
+  .predict-form__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    padding: 16px 14px;
+    border-radius: var(--radius);
+  }
+
+  .report__head {
+    gap: 14px;
+  }
+
+  .gauge {
+    width: 118px;
+    height: 118px;
+  }
+
+  .gauge__value {
+    font-size: 1.5rem;
+  }
+
+  .report__class {
+    font-size: var(--step-2);
+  }
+
+  .bars li {
+    grid-template-columns: minmax(70px, 42%) 1fr auto;
+    gap: 8px;
+  }
+
+  .metric-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .step::after {
+    display: none;
+  }
+
+  .statusbar__group--right .statusbar__item:first-child {
+    display: none;
+  }
+
+  .detail__actions .btn,
+  .predict-form__actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .figure-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tabs__item {
+    min-height: 46px;
+    font-size: var(--step--1);
+  }
+}
+
+@media (max-width: 400px) {
+  .hud__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hud-stat__value {
+    font-size: 0.86rem;
+  }
+
+  .record-card__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .segmented__item {
+    padding: 0 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -25,33 +25,103 @@ function markerSize(absoluteMagnitude) {
   return THREE.MathUtils.clamp(0.8 - (absoluteMagnitude - 12) * 0.028, 0.2, 0.75);
 }
 
+// A soft radial sprite generated at runtime, so glow costs no image request.
+function useGlowTexture() {
+  const texture = useMemo(() => {
+    const size = 128;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const context = canvas.getContext("2d");
+    const gradient = context.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    gradient.addColorStop(0, "rgba(255,255,255,1)");
+    gradient.addColorStop(0.22, "rgba(255,255,255,0.55)");
+    gradient.addColorStop(0.55, "rgba(255,255,255,0.12)");
+    gradient.addColorStop(1, "rgba(255,255,255,0)");
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, size, size);
+    const canvasTexture = new THREE.CanvasTexture(canvas);
+    canvasTexture.needsUpdate = true;
+    return canvasTexture;
+  }, []);
+
+  useEffect(() => () => texture.dispose(), [texture]);
+  return texture;
+}
+
 function Sun() {
+  const glow = useGlowTexture();
   return (
     <group>
       <mesh>
-        <sphereGeometry args={[2.4, 48, 48]} />
-        <meshBasicMaterial color="#ffdca8" />
+        <sphereGeometry args={[2.1, 48, 48]} />
+        <meshBasicMaterial color="#ffe9c0" />
       </mesh>
-      <mesh scale={2.4}>
-        <sphereGeometry args={[2.4, 32, 32]} />
-        <meshBasicMaterial color="#ff9d2e" transparent opacity={0.1} side={THREE.BackSide} />
-      </mesh>
-      <pointLight intensity={2.6} distance={0} decay={0} color="#ffe9c4" />
+      <sprite scale={[26, 26, 1]}>
+        <spriteMaterial map={glow} color="#ffb257" transparent opacity={0.55} depthWrite={false} blending={THREE.AdditiveBlending} />
+      </sprite>
+      <sprite scale={[7, 7, 1]}>
+        <spriteMaterial map={glow} color="#fff3d6" transparent opacity={0.9} depthWrite={false} blending={THREE.AdditiveBlending} />
+      </sprite>
+      <pointLight intensity={2.4} distance={0} decay={0} color="#ffe9c4" />
     </group>
   );
 }
 
-function Starfield({ count = 1800 }) {
+function Starfield({ count = 2400 }) {
   const geometry = useMemo(() => {
     const random = mulberry32(20260503);
     const positions = new Float32Array(count * 3);
+    const tint = new Float32Array(count * 3);
     for (let index = 0; index < count; index += 1) {
-      const radius = 900 + random() * 900;
+      const radius = 900 + random() * 1100;
       const theta = random() * Math.PI * 2;
       const phi = Math.acos(2 * random() - 1);
       positions[index * 3] = radius * Math.sin(phi) * Math.cos(theta);
       positions[index * 3 + 1] = radius * Math.cos(phi);
       positions[index * 3 + 2] = radius * Math.sin(phi) * Math.sin(theta);
+      // Cool blue-white through to a warm tint, the way a real field photographs.
+      const warmth = random();
+      tint[index * 3] = 0.72 + warmth * 0.28;
+      tint[index * 3 + 1] = 0.78 + warmth * 0.18;
+      tint[index * 3 + 2] = 0.95 - warmth * 0.1;
+    }
+    const buffer = new THREE.BufferGeometry();
+    buffer.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    buffer.setAttribute("color", new THREE.BufferAttribute(tint, 3));
+    return buffer;
+  }, [count]);
+
+  useEffect(() => () => geometry.dispose(), [geometry]);
+
+  return (
+    <points geometry={geometry}>
+      <pointsMaterial
+        size={2.1}
+        sizeAttenuation
+        vertexColors
+        transparent
+        opacity={0.85}
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
+    </points>
+  );
+}
+
+// Main-belt density, drawn from the classic 2.1–3.3 AU band. It is a schematic
+// distribution, not the catalogue page: the console says so in the scene hint.
+function MainBelt({ count = 2600 }) {
+  const geometry = useMemo(() => {
+    const random = mulberry32(70021);
+    const positions = new Float32Array(count * 3);
+    for (let index = 0; index < count; index += 1) {
+      const radius = (2.1 + random() * 1.2) * AU_SCALE;
+      const angle = random() * Math.PI * 2;
+      const lift = (random() - 0.5) * 0.9;
+      positions[index * 3] = Math.cos(angle) * radius;
+      positions[index * 3 + 1] = lift;
+      positions[index * 3 + 2] = Math.sin(angle) * radius;
     }
     const buffer = new THREE.BufferGeometry();
     buffer.setAttribute("position", new THREE.BufferAttribute(positions, 3));
@@ -62,7 +132,7 @@ function Starfield({ count = 1800 }) {
 
   return (
     <points geometry={geometry}>
-      <pointsMaterial color="#93a4b8" size={1.6} sizeAttenuation transparent opacity={0.55} />
+      <pointsMaterial color="#8e9db4" size={0.7} sizeAttenuation transparent opacity={0.45} depthWrite={false} />
     </points>
   );
 }
@@ -72,7 +142,7 @@ function ReferenceRings() {
     () =>
       REFERENCE_RINGS.map((radius) => {
         const points = [];
-        const segments = 160;
+        const segments = 180;
         for (let step = 0; step <= segments; step += 1) {
           const angle = (step / segments) * Math.PI * 2;
           points.push(new THREE.Vector3(Math.cos(angle) * radius * AU_SCALE, 0, Math.sin(angle) * radius * AU_SCALE));
@@ -89,26 +159,26 @@ function ReferenceRings() {
       {rings.map((ring) => (
         <group key={ring.radius}>
           <line geometry={ring.geometry}>
-            <lineBasicMaterial color="#2b3a4d" transparent opacity={0.55} />
+            <lineBasicMaterial color="#2c3d55" transparent opacity={0.45} depthWrite={false} />
           </line>
           <Html
-            position={[
-              Math.cos(-0.7) * ring.radius * AU_SCALE,
-              0,
-              Math.sin(-0.7) * ring.radius * AU_SCALE,
-            ]}
+            position={[Math.cos(-0.85) * ring.radius * AU_SCALE, 0, Math.sin(-0.85) * ring.radius * AU_SCALE]}
             center
-            zIndexRange={[10, 0]}
+            zIndexRange={[5, 0]}
           >
             <span className="scene-label">{ring.radius} AU</span>
           </Html>
         </group>
       ))}
+      <Html position={[0, 0.4, 2.7 * AU_SCALE]} center zIndexRange={[5, 0]}>
+        <span className="scene-label scene-label--faint">main belt (schematic)</span>
+      </Html>
     </group>
   );
 }
 
 function PlanetMarkers() {
+  const glow = useGlowTexture();
   return (
     <group>
       {PLANETS.map((planet, index) => {
@@ -118,10 +188,20 @@ function PlanetMarkers() {
         return (
           <group key={planet.name} position={position}>
             <mesh>
-              <sphereGeometry args={[0.45, 16, 16]} />
+              <sphereGeometry args={[0.42, 20, 20]} />
               <meshBasicMaterial color={planet.color} />
             </mesh>
-            <Html position={[0, 1.1, 0]} center zIndexRange={[10, 0]}>
+            <sprite scale={[2.4, 2.4, 1]}>
+              <spriteMaterial
+                map={glow}
+                color={planet.color}
+                transparent
+                opacity={0.4}
+                depthWrite={false}
+                blending={THREE.AdditiveBlending}
+              />
+            </sprite>
+            <Html position={[0, 1.05, 0]} center zIndexRange={[4, 0]}>
               <span className="scene-label scene-label--planet">{planet.name}</span>
             </Html>
           </group>
@@ -133,7 +213,7 @@ function PlanetMarkers() {
 
 function OrbitLine({ record, selected, onSelect }) {
   const geometry = useMemo(() => {
-    const points = orbitPoints(record, 180).map((point) => {
+    const points = orbitPoints(record, 200).map((point) => {
       const [x, y, z] = toScenePosition(point, AU_SCALE);
       return new THREE.Vector3(x, y, z);
     });
@@ -142,22 +222,35 @@ function OrbitLine({ record, selected, onSelect }) {
 
   useEffect(() => () => geometry.dispose(), [geometry]);
 
+  const color = selected ? "#dff3ff" : classColor(record.orbit_class);
+
   return (
-    <line geometry={geometry} onClick={onSelect}>
-      <lineBasicMaterial
-        color={selected ? "#e6edf3" : classColor(record.orbit_class)}
-        transparent
-        opacity={selected ? 0.85 : 0.32}
-      />
-    </line>
+    <group>
+      <line geometry={geometry} onClick={onSelect}>
+        <lineBasicMaterial color={color} transparent opacity={selected ? 0.95 : 0.34} depthWrite={false} />
+      </line>
+      {selected ? (
+        <line geometry={geometry}>
+          <lineBasicMaterial
+            color={classColor(record.orbit_class)}
+            transparent
+            opacity={0.35}
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+          />
+        </line>
+      ) : null}
+    </group>
   );
 }
 
 function AsteroidField({ records, selectedId, onSelect, timeRate, reducedMotion }) {
   const meshRef = useRef();
+  const glowRef = useRef();
   const selectedRef = useRef();
   const daysRef = useRef(0);
   const recordsRef = useRef(records);
+  const glow = useGlowTexture();
   recordsRef.current = records;
 
   const markers = useMemo(() => records.slice(0, MAX_MARKERS), [records]);
@@ -175,18 +268,31 @@ function AsteroidField({ records, selectedId, onSelect, timeRate, reducedMotion 
       dummy.scale.setScalar(sizes[index] || 0.35);
       dummy.updateMatrix();
       mesh.setMatrixAt(index, dummy.matrix);
+      if (glowRef.current) {
+        dummy.scale.setScalar((sizes[index] || 0.35) * 3.4);
+        dummy.updateMatrix();
+        glowRef.current.setMatrixAt(index, dummy.matrix);
+      }
     }
     mesh.instanceMatrix.needsUpdate = true;
     mesh.count = current.length;
+    if (glowRef.current) {
+      glowRef.current.instanceMatrix.needsUpdate = true;
+      glowRef.current.count = current.length;
+    }
   };
 
   useLayoutEffect(() => {
     const mesh = meshRef.current;
+    const halo = glowRef.current;
     if (!mesh) return;
     markers.forEach((record, index) => {
-      mesh.setColorAt(index, new THREE.Color(classColor(record.orbit_class)));
+      const color = new THREE.Color(classColor(record.orbit_class));
+      mesh.setColorAt(index, color);
+      if (halo) halo.setColorAt(index, color);
     });
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    if (halo && halo.instanceColor) halo.instanceColor.needsUpdate = true;
     applyPositions(daysRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [markers, sizes]);
@@ -224,17 +330,32 @@ function AsteroidField({ records, selectedId, onSelect, timeRate, reducedMotion 
           if (record) onSelect(record.id);
         }}
       >
-        <icosahedronGeometry args={[1, 0]} />
-        <meshStandardMaterial roughness={0.85} metalness={0.05} />
+        <icosahedronGeometry args={[1, 1]} />
+        <meshBasicMaterial toneMapped={false} />
+      </instancedMesh>
+
+      <instancedMesh ref={glowRef} args={[undefined, undefined, MAX_MARKERS]} frustumCulled={false}>
+        <planeGeometry args={[1, 1]} />
+        <meshBasicMaterial
+          map={glow}
+          transparent
+          opacity={0.22}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+          side={THREE.DoubleSide}
+        />
       </instancedMesh>
 
       <group ref={selectedRef} visible={false}>
         <mesh>
-          <sphereGeometry args={[1.9, 20, 20]} />
-          <meshBasicMaterial color="#e6edf3" transparent opacity={0.22} />
+          <sphereGeometry args={[1.7, 20, 20]} />
+          <meshBasicMaterial color="#dff3ff" transparent opacity={0.16} depthWrite={false} />
         </mesh>
+        <sprite scale={[9, 9, 1]}>
+          <spriteMaterial map={glow} color="#9fe8ff" transparent opacity={0.5} depthWrite={false} blending={THREE.AdditiveBlending} />
+        </sprite>
         {selected ? (
-          <Html center zIndexRange={[20, 0]}>
+          <Html center zIndexRange={[6, 0]}>
             <span className="scene-label scene-label--selected">
               #{selected.id} · {classLabel(selected.orbit_class)}
             </span>
@@ -301,10 +422,12 @@ function Scene({ records, selectedId, onSelect, timeRate, reducedMotion, focus, 
 
   return (
     <>
-      <color attach="background" args={["#05070a"]} />
-      <ambientLight intensity={0.55} />
+      <color attach="background" args={["#04060c"]} />
+      <fog attach="fog" args={["#04060c", 900, 2600]} />
+      <ambientLight intensity={0.7} />
       <Starfield />
       <Sun />
+      <MainBelt />
       <ReferenceRings />
       {showPlanets ? <PlanetMarkers /> : null}
       {orbits.map((record) => (
@@ -353,7 +476,7 @@ class SceneErrorBoundary extends React.Component {
         <div className="scene-fallback">
           <p className="state__title">The 3D renderer could not start</p>
           <p className="state__detail">
-            WebGL may be unavailable or blocked in this browser. The catalog and classifier panels still work.
+            WebGL may be unavailable or blocked in this browser. The catalogue and classifier still work.
           </p>
           <button type="button" className="btn" onClick={() => this.setState({ failed: false })}>
             Retry renderer
@@ -370,14 +493,17 @@ export default function Scene3D(props) {
 
   useEffect(() => {
     if (onStats) {
-      onStats({ orbits: Math.min(props.records.length, MAX_ORBITS), markers: Math.min(props.records.length, MAX_MARKERS) });
+      onStats({
+        orbits: Math.min(props.records.length, MAX_ORBITS),
+        markers: Math.min(props.records.length, MAX_MARKERS),
+      });
     }
   }, [props.records.length, onStats]);
 
   return (
     <SceneErrorBoundary>
       <Canvas
-        dpr={[1, 2]}
+        dpr={[1, 1.75]}
         camera={{ position: [0, 46, 82], fov: 48, near: 0.1, far: 12000 }}
         gl={{ antialias: true, powerPreference: "high-performance" }}
       >

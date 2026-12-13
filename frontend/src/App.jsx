@@ -1,13 +1,16 @@
-import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
-import "./App.css";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import "./styles/tokens.css";
+import "./styles/base.css";
+import "./styles/shell.css";
+import "./styles/orrery.css";
+import "./styles/pages.css";
+import "./styles/classifier.css";
+import "./styles/method.css";
+import "./styles/responsive.css";
 import { getAsteroid, getHealth, getModelCard, getSummary, listAsteroids } from "./api/client";
-import Header from "./components/Header";
-import FilterPanel from "./components/FilterPanel";
-import CatalogPanel from "./components/CatalogPanel";
-import DetailPanel from "./components/DetailPanel";
-import PredictionPanel from "./components/PredictionPanel";
+import Drawer from "./components/Drawer";
 import StatusBar from "./components/StatusBar";
-import { LoadingBlock } from "./components/States";
+import TopNav from "./components/TopNav";
 import { useAsync } from "./hooks/useAsync";
 import { useDebouncedValue } from "./hooks/useDebouncedValue";
 import { useDeferredMount } from "./hooks/useDeferredMount";
@@ -15,19 +18,27 @@ import { useMediaQuery } from "./hooks/useMediaQuery";
 import { useReducedMotion } from "./hooks/useReducedMotion";
 import { AU_SCALE, DEFAULT_FILTERS, PAGE_SIZE, countActiveFilters } from "./constants";
 import { positionAtDays, toScenePosition } from "./scene/kepler";
+import CatalogView from "./views/CatalogView";
+import ClassifierView from "./views/ClassifierView";
+import MethodView from "./views/MethodView";
+import OrreryView from "./views/OrreryView";
 
-const Scene3D = React.lazy(() => import("./components/Scene3D"));
-
-const TIME_RATES = [
-  { label: "Paused", value: 0 },
-  { label: "30 d/s", value: 30 },
-  { label: "1 yr/s", value: 365 },
+const VIEWS = [
+  { key: "orrery", label: "Orrery", title: "Orrery · Asteroid Orbit Lab" },
+  { key: "catalog", label: "Catalogue", title: "Catalogue · Asteroid Orbit Lab" },
+  { key: "classifier", label: "Classifier", title: "Classifier · Asteroid Orbit Lab" },
+  { key: "method", label: "Method", title: "Method · Asteroid Orbit Lab" },
 ];
 
 export default function App() {
   const reducedMotion = useReducedMotion();
-  const isMobile = useMediaQuery("(max-width: 1080px)");
-  const sceneReady = useDeferredMount(220);
+  const isMobile = useMediaQuery("(max-width: 1023px)");
+  const isTablet = useMediaQuery("(max-width: 1279px)");
+  const sceneReady = useDeferredMount(180);
+  const mode = isMobile ? "mobile" : isTablet ? "tablet" : "desktop";
+
+  const [view, setView] = useState("orrery");
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [page, setPage] = useState(0);
@@ -119,227 +130,165 @@ export default function App() {
   }, [catalog.data, selectedId]);
 
   const records = useMemo(() => (catalog.data && catalog.data.items ? catalog.data.items : []), [catalog.data]);
-  const activeFilters = useMemo(() => countActiveFilters(filters, summary.data ? summary.data.ranges : null), [
-    filters,
-    summary.data,
-  ]);
+  const activeFilters = useMemo(
+    () => countActiveFilters(filters, summary.data ? summary.data.ranges : null),
+    [filters, summary.data]
+  );
 
   const handleFocus = useCallback((record) => {
     const [x, y, z] = toScenePosition(positionAtDays(record, 0), AU_SCALE);
     setFocus({ position: [x, y, z], token: Date.now() });
   }, []);
 
-  const handleUseForPrediction = useCallback(
-    (record) => {
-      setSeed({ a: record.a, e: record.e, i: record.i, token: Date.now() });
-      if (isMobile) setMobileTab("analysis");
-    },
-    [isMobile]
-  );
+  const handleUseForPrediction = useCallback((record) => {
+    setSeed({ a: record.a, e: record.e, i: record.i, token: Date.now() });
+    setView("classifier");
+  }, []);
 
   const resetFilters = useCallback(() => setFilters(DEFAULT_FILTERS), []);
+
+  const goToView = useCallback((next) => {
+    setView(next);
+    setMenuOpen(false);
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "auto" });
+  }, []);
+
+  const inspect = useCallback((id) => {
+    setSelectedId(id);
+    goToView("orrery");
+  }, [goToView]);
+
+  useEffect(() => {
+    const entry = VIEWS.find((item) => item.key === view);
+    if (entry) document.title = entry.title;
+  }, [view]);
+
   const apiOffline = health.status === "error";
 
+  const scene = {
+    ready: sceneReady,
+    timeRate,
+    setTimeRate,
+    autoRotate,
+    setAutoRotate,
+    showPlanets,
+    setShowPlanets,
+    fitToken,
+    fit: () => setFitToken((token) => token + 1),
+    focus,
+    onFocus: handleFocus,
+    mobileTab,
+    setMobileTab,
+  };
+
   return (
-    <div className={`app ${isMobile ? "app--mobile" : ""}`}>
-      <Header health={health} summary={summary} />
+    <div className="shell">
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+
+      <TopNav
+        view={view}
+        onView={goToView}
+        health={health}
+        menuOpen={menuOpen}
+        onMenu={() => setMenuOpen((open) => !open)}
+      />
 
       {apiOffline ? (
         <div className="banner banner--danger" role="alert">
           <span>
-            The prediction API is unreachable. The interface stays up, but catalog and classifier requests will fail.
+            The prediction API is unreachable. The interface stays up, but catalogue and classifier requests will fail.
           </span>
-          <button type="button" className="btn" onClick={health.retry}>
+          <button type="button" className="btn btn--compact" onClick={health.retry}>
             Retry
           </button>
         </div>
       ) : null}
 
-      <main className="app-body">
-        {!isMobile ? (
-          <aside className="panel panel--left" aria-label="Filters">
-            <FilterPanel
-              filters={filters}
-              onChange={setFilters}
-              onReset={resetFilters}
-              summary={summary}
-              activeCount={activeFilters}
-            />
-          </aside>
+      <main id="main" className="main">
+        {view === "orrery" ? (
+          <OrreryView
+            mode={mode}
+            filters={filters}
+            onFilters={setFilters}
+            onResetFilters={resetFilters}
+            activeFilters={activeFilters}
+            summary={summary}
+            modelCard={modelCard}
+            records={records}
+            catalog={catalog}
+            page={page}
+            onPage={setPage}
+            sort={sort}
+            onSort={setSort}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            selectedRecord={selectedRecord.data}
+            seed={seed}
+            onUseForPrediction={handleUseForPrediction}
+            onOpenClassifier={() => goToView("classifier")}
+            health={health}
+            scene={scene}
+            reducedMotion={reducedMotion}
+            sceneStats={sceneStats}
+            onSceneStats={setSceneStats}
+          />
         ) : null}
 
-        <div className="center">
-          <section className="viewport" aria-label="3D orbital view">
-            {sceneReady ? (
-              <Suspense fallback={<LoadingBlock label="Loading 3D renderer" lines={2} />}>
-                <Scene3D
-                  records={records}
-                  selectedId={selectedId}
-                  onSelect={setSelectedId}
-                  timeRate={reducedMotion ? 0 : timeRate}
-                  reducedMotion={reducedMotion}
-                  focus={focus}
-                  autoRotate={autoRotate}
-                  showPlanets={showPlanets}
-                  fitToken={fitToken}
-                  onStats={setSceneStats}
-                />
-              </Suspense>
-            ) : (
-              <LoadingBlock label="Preparing renderer" lines={2} />
-            )}
-
-            <div className="viewport__overlay viewport__overlay--top">
-              <div className="segmented" role="group" aria-label="Simulation time">
-                {TIME_RATES.map((rate) => (
-                  <button
-                    key={rate.label}
-                    type="button"
-                    className={`segmented__item ${timeRate === rate.value ? "segmented__item--active" : ""}`}
-                    onClick={() => setTimeRate(rate.value)}
-                    disabled={reducedMotion}
-                    aria-pressed={timeRate === rate.value}
-                    title={reducedMotion ? "Disabled because reduced motion is requested" : undefined}
-                  >
-                    {rate.label}
-                  </button>
-                ))}
-              </div>
-              <div className="segmented" role="group" aria-label="Scene options">
-                <button
-                  type="button"
-                  className="segmented__item"
-                  onClick={() => setFitToken((token) => token + 1)}
-                  title="Fit the camera to the visible orbits"
-                >
-                  Fit
-                </button>
-                <button
-                  type="button"
-                  className={`segmented__item ${autoRotate ? "segmented__item--active" : ""}`}
-                  onClick={() => setAutoRotate((value) => !value)}
-                  disabled={reducedMotion}
-                  aria-pressed={autoRotate}
-                >
-                  Rotate
-                </button>
-                <button
-                  type="button"
-                  className={`segmented__item ${showPlanets ? "segmented__item--active" : ""}`}
-                  onClick={() => setShowPlanets((value) => !value)}
-                  aria-pressed={showPlanets}
-                >
-                  Planets
-                </button>
-              </div>
-            </div>
-
-            <p className="viewport__hint">
-              drag to orbit · scroll to zoom · click a marker to inspect · orbit lines are the two-body solution for
-              each record's elements
-            </p>
-            {reducedMotion ? (
-              <p className="viewport__note">
-                Reduced motion is on: animation, auto-rotation and camera easing are disabled.
-              </p>
-            ) : null}
-          </section>
-
-          {!isMobile ? (
-            <aside className="panel panel--catalog" aria-label="Catalog">
-              <CatalogPanel
-                result={catalog.data}
-                status={catalog.status}
-                error={catalog.error}
-                retry={catalog.retry}
-                page={page}
-                pageSize={PAGE_SIZE}
-                onPage={setPage}
-                sort={sort}
-                onSort={setSort}
-                selectedId={selectedId}
-                onSelect={setSelectedId}
-                onResetFilters={resetFilters}
-              />
-            </aside>
-          ) : null}
-        </div>
-
-        {!isMobile ? (
-          <aside className="panel panel--right" aria-label="Inspector">
-            <div className="panel__scroll">
-              <DetailPanel
-                record={selectedRecord.data}
-                onFocus={handleFocus}
-                onUseForPrediction={handleUseForPrediction}
-              />
-              <PredictionPanel seed={seed} modelCard={modelCard} />
-            </div>
-          </aside>
+        {view === "catalog" ? (
+          <CatalogView
+            mode={mode}
+            filters={filters}
+            onFilters={setFilters}
+            onResetFilters={resetFilters}
+            activeFilters={activeFilters}
+            summary={summary}
+            catalog={catalog}
+            page={page}
+            onPage={setPage}
+            sort={sort}
+            onSort={setSort}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            onInspect={inspect}
+          />
         ) : null}
 
-        {isMobile ? (
-          <section className="sheet" aria-label="Data panels">
-            <nav className="mobile-tabs" role="tablist">
-              {[
-                ["filters", "Filters"],
-                ["catalog", "Catalog"],
-                ["analysis", "Inspect"],
-              ].map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  role="tab"
-                  aria-selected={mobileTab === key}
-                  className={`mobile-tabs__item ${mobileTab === key ? "mobile-tabs__item--active" : ""}`}
-                  onClick={() => setMobileTab(key)}
-                >
-                  {label}
-                </button>
-              ))}
-            </nav>
-            <div className="sheet__body">
-              {mobileTab === "filters" ? (
-                <FilterPanel
-                  filters={filters}
-                  onChange={setFilters}
-                  onReset={resetFilters}
-                  summary={summary}
-                  activeCount={activeFilters}
-                />
-              ) : null}
-              {mobileTab === "catalog" ? (
-                <CatalogPanel
-                  result={catalog.data}
-                  status={catalog.status}
-                  error={catalog.error}
-                  retry={catalog.retry}
-                  page={page}
-                  pageSize={PAGE_SIZE}
-                  onPage={setPage}
-                  sort={sort}
-                  onSort={setSort}
-                  selectedId={selectedId}
-                  onSelect={setSelectedId}
-                  onResetFilters={resetFilters}
-                />
-              ) : null}
-              {mobileTab === "analysis" ? (
-                <>
-                  <DetailPanel
-                    record={selectedRecord.data}
-                    onFocus={handleFocus}
-                    onUseForPrediction={handleUseForPrediction}
-                  />
-                  <PredictionPanel seed={seed} modelCard={modelCard} />
-                </>
-              ) : null}
-            </div>
-          </section>
+        {view === "classifier" ? (
+          <ClassifierView
+            mode={mode}
+            seed={seed}
+            modelCard={modelCard}
+            selectedRecord={selectedRecord.data}
+            onSelectSeed={handleUseForPrediction}
+            onInspect={() => goToView("catalog")}
+          />
         ) : null}
+
+        {view === "method" ? <MethodView health={health} summary={summary} modelCard={modelCard} /> : null}
       </main>
 
       <StatusBar summary={summary} health={health} sceneStats={sceneStats} />
+
+      <Drawer open={menuOpen} title="Sections" onClose={() => setMenuOpen(false)} id="mobile-menu">
+        <nav className="menu" aria-label="Sections">
+          {VIEWS.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              className={`menu__item ${view === item.key ? "is-active" : ""}`}
+              onClick={() => goToView(item.key)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+        <p className="hint">
+          Orrery: the 3D view. Catalogue: the filtered table. Classifier: predict a class from a, e and i. Method:
+          data, model and limits.
+        </p>
+      </Drawer>
     </div>
   );
 }
