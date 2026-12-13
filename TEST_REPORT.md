@@ -204,3 +204,15 @@ Harness additions, all measured rather than eyeballed:
 Final twelve-viewport run on the current build: HUD values identical at all twelve, no overflow,
 no console errors, classifier returns Amor at 93.4% with 16 probability bars and 5 evidence rows,
 catalogue search narrows 76,745 → 8,709, WebGL-off fallback usable at 320.
+
+### Sixth run: mobile control row and the flickering selected label
+
+- The stacked control strip was scoped to `min-width: 1024px` after a screenshot showed it turning
+  into two rows on a 390 px phone and eating a third of the stage. Phones keep their single row.
+- The floating selected-marker label is gone. Because the marker moves every frame at 30 days per
+  second, its label toggled in and out of the panels' reserved space, so it flickered — and it
+  duplicated what the inspector already says. The selection is carried by the glow ring on the
+  marker and by the inspector panel. Ring and planet labels keep the collision avoidance.
+- Verified after both changes: label-under-panel check clean at 320, 360, 390 and 1366; 23 tests
+  pass; screenshots at 390, 768, 1366 and 1920 taken with a fixed 5 s wait rather than a virtual
+  time budget, so they show a settled scene.

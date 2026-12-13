@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Html, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
-import { AU_SCALE, PLANETS, REFERENCE_RINGS, classColor, classLabel } from "../constants";
+import { AU_SCALE, PLANETS, REFERENCE_RINGS, classColor } from "../constants";
 import { orbitPoints, positionAtDays, toScenePosition } from "../scene/kepler";
 
 const MAX_ORBITS = 60;
@@ -301,10 +301,6 @@ function AsteroidField({ records, selectedId, onSelect, timeRate, reducedMotion 
   const meshRef = useRef();
   const glowRef = useRef();
   const selectedRef = useRef();
-  const selectedLabelRef = useRef();
-  const gl = useThree((state) => state.gl);
-  const size = useThree((state) => state.size);
-  const projected = useMemo(() => new THREE.Vector3(), []);
   const daysRef = useRef(0);
   const recordsRef = useRef(records);
   const glow = useGlowTexture();
@@ -365,29 +361,12 @@ function AsteroidField({ records, selectedId, onSelect, timeRate, reducedMotion 
         const [x, y, z] = toScenePosition(positionAtDays(selected, daysRef.current), AU_SCALE);
         selectedRef.current.position.set(x, y, z);
         selectedRef.current.visible = true;
-        const label = selectedLabelRef.current;
-        if (label) {
-          selectedRef.current.getWorldPosition(projected);
-          projected.project(state.camera);
-          const canvas = gl.domElement.getBoundingClientRect();
-          const px = (projected.x * 0.5 + 0.5) * size.width + canvas.left;
-          const py = (-projected.y * 0.5 + 0.5) * size.height + canvas.top;
-          const w = label.offsetWidth || 90;
-          const h = label.offsetHeight || 18;
-          const box = { left: px - w / 2, right: px + w / 2, top: py - h / 2, bottom: py + h / 2 };
-          const blocked = reservedLabels.current.some(
-            (r) => !(box.right < r.left || box.left > r.right || box.bottom < r.top || box.top > r.bottom)
-          );
-          label.style.visibility = blocked ? "hidden" : "visible";
-        }
       } else {
         selectedRef.current.visible = false;
       }
     }
     state.invalidate();
   });
-
-  const selected = records.find((record) => record.id === selectedId);
 
   return (
     <group>
@@ -426,13 +405,7 @@ function AsteroidField({ records, selectedId, onSelect, timeRate, reducedMotion 
         <sprite scale={[9, 9, 1]}>
           <spriteMaterial map={glow} color="#9fe8ff" transparent opacity={0.5} depthWrite={false} blending={THREE.AdditiveBlending} />
         </sprite>
-        {selected ? (
-          <Html center zIndexRange={[6, 0]}>
-            <span ref={selectedLabelRef} className="scene-label scene-label--selected">
-              #{selected.id} · {classLabel(selected.orbit_class)}
-            </span>
-          </Html>
-        ) : null}
+
       </group>
     </group>
   );

@@ -7,7 +7,9 @@
   }
 }
 
-@media (max-width: 1599px) {
+/* Desktop only: below 1600px the stage cannot hold the panel and a full-width
+   control row side by side. Phones and tablets keep their own single row. */
+@media (min-width: 1024px) and (max-width: 1599px) {
   .stage__controls {
     flex-direction: column;
     align-items: flex-end;
