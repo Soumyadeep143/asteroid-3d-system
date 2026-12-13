@@ -1,0 +1,28 @@
+# Render blueprint for the prediction API.
+# Apply with: Render dashboard -> New -> Blueprint -> this repository.
+services:
+  - type: web
+    name: asteroid-3d-api
+    runtime: python
+    plan: free
+    region: oregon
+    rootDir: backend
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      # Comma-separated browser origins allowed to call this API.
+      # Set this to the Vercel production URL in the Render dashboard.
+      - key: ALLOWED_ORIGINS
+        sync: false
+      # Render's disk is ephemeral; the prediction log lives in /tmp and resets
+      # on deploy or restart. Point this at a persistent disk to keep history.
+      - key: PREDICTION_DB_PATH
+        value: /tmp/predictions.db
+      - key: MAX_PAGE_SIZE
+        value: "200"
+      - key: DEFAULT_PAGE_SIZE
+        value: "50"

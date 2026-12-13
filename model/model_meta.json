@@ -1,0 +1,336 @@
+{
+  "model_version": "rf-120x16-20261213",
+  "algorithm": "RandomForestClassifier",
+  "hyperparameters": {
+    "n_estimators": 120,
+    "max_depth": 16,
+    "min_samples_leaf": 5,
+    "random_state": 42
+  },
+  "features": [
+    "a",
+    "e",
+    "i"
+  ],
+  "target": "Orbit_type",
+  "classes": [
+    "Amor",
+    "Apollo",
+    "Aten",
+    "Atira",
+    "Distant Object",
+    "Hilda",
+    "Hungaria",
+    "Jupiter Trojan",
+    "MBA",
+    "Object with perihelion distance < 1.665 AU",
+    "Phocaea"
+  ],
+  "metrics": {
+    "accuracy": 0.9898,
+    "macro_f1": 0.8994,
+    "weighted_f1": 0.9896,
+    "test_rows": 15818,
+    "train_rows": 63271
+  },
+  "per_class": [
+    {
+      "orbit_class": "Amor",
+      "precision": 0.9526,
+      "recall": 0.9659,
+      "f1": 0.9592,
+      "support": 1437,
+      "dataset_count": 7187
+    },
+    {
+      "orbit_class": "Apollo",
+      "precision": 0.9794,
+      "recall": 0.9811,
+      "f1": 0.9802,
+      "support": 1742,
+      "dataset_count": 8710
+    },
+    {
+      "orbit_class": "Aten",
+      "precision": 0.9739,
+      "recall": 1.0,
+      "f1": 0.9868,
+      "support": 261,
+      "dataset_count": 1307
+    },
+    {
+      "orbit_class": "Atira",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 7,
+      "dataset_count": 35
+    },
+    {
+      "orbit_class": "Distant Object",
+      "precision": 0.9936,
+      "recall": 0.9979,
+      "f1": 0.9957,
+      "support": 467,
+      "dataset_count": 2334
+    },
+    {
+      "orbit_class": "Hilda",
+      "precision": 0.9983,
+      "recall": 1.0,
+      "f1": 0.9992,
+      "support": 591,
+      "dataset_count": 2953
+    },
+    {
+      "orbit_class": "Hungaria",
+      "precision": 0.9997,
+      "recall": 0.9994,
+      "f1": 0.9995,
+      "support": 3283,
+      "dataset_count": 16413
+    },
+    {
+      "orbit_class": "Jupiter Trojan",
+      "precision": 0.9992,
+      "recall": 0.9984,
+      "f1": 0.9988,
+      "support": 1234,
+      "dataset_count": 6168
+    },
+    {
+      "orbit_class": "MBA",
+      "precision": 0.9997,
+      "recall": 0.9917,
+      "f1": 0.9957,
+      "support": 3503,
+      "dataset_count": 17517
+    },
+    {
+      "orbit_class": "Object with perihelion distance < 1.665 AU",
+      "precision": 0.9769,
+      "recall": 0.979,
+      "f1": 0.978,
+      "support": 1859,
+      "dataset_count": 9297
+    },
+    {
+      "orbit_class": "Phocaea",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 1434,
+      "dataset_count": 7168
+    }
+  ],
+  "confusion_matrix": {
+    "labels": [
+      "Amor",
+      "Apollo",
+      "Aten",
+      "Atira",
+      "Distant Object",
+      "Hilda",
+      "Hungaria",
+      "Jupiter Trojan",
+      "MBA",
+      "Object with perihelion distance < 1.665 AU",
+      "Phocaea"
+    ],
+    "matrix": [
+      [
+        1388,
+        35,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        12,
+        0
+      ],
+      [
+        33,
+        1709,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        261,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        466,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        591,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3281,
+        0,
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1232,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3474,
+        29,
+        0
+      ],
+      [
+        36,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1820,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1434
+      ]
+    ]
+  },
+  "feature_importances": [
+    {
+      "feature": "a",
+      "importance": 0.5473
+    },
+    {
+      "feature": "e",
+      "importance": 0.2927
+    },
+    {
+      "feature": "i",
+      "importance": 0.16
+    }
+  ],
+  "feature_ranges": {
+    "a": {
+      "min": 0.5554425,
+      "max": 1165.920567,
+      "mean": 3.8663727568157396,
+      "std": 11.84704446403338
+    },
+    "e": {
+      "min": 0.000593,
+      "max": 0.9771525,
+      "mean": 0.22157393848322776,
+      "std": 0.17486350976204593
+    },
+    "i": {
+      "min": 0.02156,
+      "max": 172.87302,
+      "mean": 14.019761093578122,
+      "std": 9.634445859234162
+    }
+  },
+  "dataset": {
+    "path": "backend/train_dataset.csv",
+    "rows": 79089,
+    "sha256": "b3d67bbf7a6d174f4b2e78bac0a28ffd215af2eaa7f3e1cb12fe1030b5598057",
+    "source": "JPL Small-Body Database export shipped with this repository",
+    "has_designations": false,
+    "note": "The export carries orbital elements only; there is no name or designation column."
+  },
+  "environment": {
+    "scikit_learn": "1.7.2",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "python": "3.10.12"
+  },
+  "trained_at": "2026-12-13T11:29:17+00:00",
+  "model_file_bytes": 7561502
+}
