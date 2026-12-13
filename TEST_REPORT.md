@@ -237,3 +237,29 @@ $ QA_URL=http://localhost:3000 node scripts/qa-all.js
 
 The harness now survives a crashed or detached tab at one viewport: each viewport and the
 interaction block are wrapped, and a failure is recorded in `errors` instead of aborting the run.
+
+### Live verification, commit f08289a (deployed 19:45:36 IST)
+
+`QA_URL=https://asteroid-orbit-lab.vercel.app node scripts/qa-all.js` — twelve viewports:
+HUD identical everywhere (79,089 / 11 / 98.98% / 17,013), no overflow, no panel collisions, no
+label under a panel, no console errors, no HTTP >= 400, classifier returns Amor at 93.4% with 16
+bars and 5 evidence rows, catalogue search narrows 76,745 → 8,709, WebGL-off fallback usable at 320.
+
+Lighthouse on the live URL:
+
+| Category | Mobile | Desktop |
+| --- | --- | --- |
+| Performance | 67 | 65 |
+| Accessibility | 100 | 100 |
+| Best practices | 100 | 100 |
+| SEO | 100 | 100 |
+| LCP | 1.7 s | 0.7 s |
+| CLS | 0.085 | 0.118 |
+| TBT | ~148 ms | — |
+| Legible text | 100% | — |
+
+Accessibility, best practices and SEO are at the target the user set (95+). Performance is not: 67
+mobile against a 90 target. The cause is measured, not guessed: total blocking time around 148 ms
+and a CLS of 0.085–0.118, both from first paint of the 3D scene and the font swap. The remaining
+levers are the ones already named — mount the canvas after a poster frame, and start the scene at a
+lower pixel ratio and raise it once the first frames are steady.

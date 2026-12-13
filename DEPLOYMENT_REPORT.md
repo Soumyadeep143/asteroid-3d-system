@@ -54,6 +54,9 @@
 
 ## Status at the end of this pass
 
+**Live:** commit f08289a, deployment created 19:45:36 IST, bundle `main.b9dd2a7d.js`. Commit
+26c0236 (QA harness only, no app change) is not deployed.
+
 **IMPLEMENTING.** The live URL serves commit 328d949 (bundle main.af060aab.js, verified 19:16 IST).
 Commits 41eec00 and 3773375 are pushed but not deployed: the Vercel Hobby account reached its
 100-deployments-per-day cap at 19:13:48 IST and pushes now create no deployment record. The next

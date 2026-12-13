@@ -13,8 +13,8 @@ Status vocabulary: NOT STARTED, AUDITING, IMPLEMENTING, TESTING, BLOCKED, VERIFI
 | 4 | Surface model limitations and uncertainty | IMPLEMENTING | Vote share, neighbour evidence, OOD warning, per-class metrics and the "no calibration fitted" statement are in the product. Calibration itself is not fitted and is not claimed. |
 | 5 | Invalid elements and missing records without breaking the view | IMPLEMENTING | Form validation and the 404 path are tested; a record with an unusable a/e/i now renders a "could not be read" state. Not yet covered by an automated test. |
 | 6 | Training scope and evaluation methodology inspectable in the product | VERIFIED | Classifier view: model card, 80/20 split, 15,818 held-out rows, per-class precision/recall/F1, feature importances. |
-| 7 | Accessibility and legibility measured and fixed | TESTING | Local build: accessibility 100, SEO 100, `button-name`, `color-contrast`, `robots-txt` all passing. `font-size` still fails on canvas/SVG annotation text. Not yet verified on the deployed build. |
-| 8 | Mobile performance measured and improved | TESTING | Mobile Lighthouse 58 → 69 on the deployed build after the dpr cap; further fixes (poster frame, hidden-tab pause) are pushed but not deployed. |
+| 7 | Accessibility and legibility measured and fixed | VERIFIED | Live build f08289a: Lighthouse accessibility 100, best practices 100, SEO 100, legible text 100%, `button-name` / `color-contrast` / `font-size` / `robots-txt` all passing. |
+| 8 | Mobile performance measured and improved | IMPLEMENTING | Live mobile Lighthouse 67 (58 before the dpr cap), desktop 65. Accessibility and SEO are at target; performance is not. Measured cause: TBT ~148 ms and CLS 0.085–0.118 from first paint of the scene and the font swap. |
 | 9 | The five audit/report documents plus PRODUCT_REQUIREMENTS, ARCHITECTURE, SECURITY_REVIEW, ROADMAP | VERIFIED | Committed at the repository root. |
 
 P0 cannot be called VERIFIED until the pushed commits are deployed (Vercel's daily deployment cap
