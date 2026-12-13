@@ -317,11 +317,20 @@
 
 @media (max-width: 400px) {
   .hud__stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .hud-stat {
+    padding: 5px 5px;
+  }
+
+  .hud-stat__label {
+    font-size: 0.52rem;
   }
 
   .hud-stat__value {
-    font-size: 0.86rem;
+    font-size: 0.8rem;
   }
 
   .record-card__grid {
