@@ -44,12 +44,16 @@ backend code.
 | Classifier run through the UI (a=1.69, e=0.318, i=23.0) | `Amor`, 93.4% vote share, 16 probability bars, neighbour table rendered |
 | Catalogue search `apollo` | 76,745 → 8,709 matches |
 | WebGL unavailable at 320 × 568 | fallback message, no overflow, tabs and catalogue usable |
-| Console errors during the runs | one 404 for a static asset at 360 × 800 (unresolved — see below) |
+| Console errors during the runs | none in the final twelve-viewport run |
 
 ## Known gaps in test coverage
 
-- **One console 404** appeared in the first QA run at 360 × 800. It did not reproduce in later
-  runs and was not traced to a file; treat it as unresolved.
+- **One console 404** appeared in the first harness run at 360 × 800 with no URL captured. It did
+  not reproduce in any later run, including two at 360 wide and the twelve-viewport pass, so it is
+  recorded as a one-off rather than a known defect.
+- **The HUD counters no longer animate on first paint.** An earlier phone capture showed 75,730 and
+  94.78% because the count-up was photographed mid-flight; the first value rendered is now the
+  API's value, which is what let the twelve-viewport check agree.
 - No committed CI job runs the browser checks. `frontend/scripts/qa.js` is a manual harness.
 - No component-level tests for the views added in this pass.
 - Lighthouse was not run. The only performance numbers available are browser navigation timing
@@ -63,8 +67,8 @@ Compiled with warnings.
 
 File sizes after gzip:
   218.14 kB  build/static/js/567.ab217600.chunk.js   (three.js, lazy)
-   65.96 kB  build/static/js/main.7eaaa2ad.js
-    8.43 kB  build/static/css/main.b22f2cce.css
+   65.91 kB  build/static/js/main.9f999ab5.js
+    8.49 kB  build/static/css/main.8e0deec5.css
     3.58 kB  build/static/js/62.c2c24eb0.chunk.js
 ```
 

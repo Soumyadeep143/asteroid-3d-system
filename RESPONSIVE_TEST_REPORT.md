@@ -15,7 +15,7 @@ screenshot.
 | --- | --- | --- | --- | --- |
 | 320 × 568 | small phone | none | none | `320x568-*.png` |
 | 360 × 800 | standard phone | none | none | `360x800-*.png` |
-| 375 × 812 | iPhone | not run in this pass | — | — |
+| 375 × 812 | iPhone | none | none | `375x812-*.png` |
 | 390 × 844 | phone | none | none | `390x844-*.png` |
 | 430 × 932 | large phone | none | none | `430x932-*.png` |
 | 600 × 960 | small tablet | none | none | — |
@@ -25,6 +25,12 @@ screenshot.
 | 1366 × 768 | laptop | none | none | `1366x768-*.png` |
 | 1440 × 900 | desktop | none | none | `1440x900-*.png` |
 | 1920 × 1080 | desktop | none | none | `1920x1080-*.png` |
+
+A single run at all twelve viewports read the HUD on the production URL and asserted the values are
+identical everywhere: 79,089 records, 11 classes, 98.98% test accuracy, 17,013 NEO. They match
+`/api/dataset/summary` and `/api/model`. An earlier phone capture showed 75,730 / 94.78%; that was
+the HUD's count-up animation photographed mid-flight, and the counters no longer animate on first
+paint.
 
 Screenshots live in `/downloads/qa/` on the build machine and are attached to the report to the
 main agent; they are not committed to the repository.
@@ -62,8 +68,9 @@ main agent; they are not committed to the repository.
 
 - At 320 px the HUD still covers roughly the top third of the stage. The scene remains usable
   (drag, zoom, marker click) but the composition is cramped.
-- Segmented controls are 34 px tall on phones, below the 44 px touch-target guideline.
-- 375 × 812 was not measured in this pass.
+- Segmented controls, icon buttons and tab items are now 44–48 px on phones (they were 34 px),
+  re-measured at 320–600 with no overflow introduced.
+- At 320 the HUD is a single row of three stats and still overlays the top ~35% of the stage.
 
 ## Re-running
 

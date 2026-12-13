@@ -54,6 +54,7 @@
 
 ## Status at the end of this pass
 
-**FIXING.** The four-view redesign is built, tested in the browser at nine viewports and pushed.
-Production deploy of this commit and its live verification, the 375 × 812 measurement, Lighthouse
-and the two open responsive defects (HUD height at 320, 34 px segmented controls) are not done.
+**FIXING.** The four-view redesign is built, deployed and verified on the production URL at all
+twelve viewports (identical HUD values, no overflow). Touch targets are fixed. Lighthouse mobile and
+desktop have not been run, so no measured performance or accessibility score exists yet; that is the
+remaining gate before this can be called VERIFIED.
