@@ -2,6 +2,7 @@ import React from "react";
 import { FIGURES } from "../assets/references";
 import Figure from "../components/Figure";
 import { API_BASE } from "../api/client";
+import { formatAge, formatBytes, formatJulianDate, shortHash } from "../lib/provenance";
 
 const STEPS = [
   {
@@ -154,6 +155,151 @@ export default function MethodView({ health, summary, modelCard }) {
         </div>
       </section>
 
+
+      <section className="method-block">
+        <h2 className="section-title">Data, provenance and freshness</h2>
+        <p>
+          The catalogue is read from one file at service start-up. Its hash, size, modification time and the moment
+          the running service loaded it are all reported by the API, so what you are looking at can be checked
+          against the file rather than taken on trust.
+        </p>
+        <div className="table-wrap">
+          <table className="data-table">
+            <caption className="sr-only">Dataset provenance as reported by the running API</caption>
+            <thead>
+              <tr>
+                <th scope="col">Field</th>
+                <th scope="col">Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Source</th>
+                <td>JPL Small-Body Database export shipped with this repository</td>
+              </tr>
+              <tr>
+                <th scope="row">Rows served</th>
+                <td className="num">{summaryData ? summaryData.rows.toLocaleString() : "—"}</td>
+              </tr>
+              <tr>
+                <th scope="row">File</th>
+                <td>
+                  <code>{summaryData && summaryData.provenance ? summaryData.provenance.path : "—"}</code>
+                  {summaryData && summaryData.provenance && summaryData.provenance.bytes
+                    ? ` · ${formatBytes(summaryData.provenance.bytes)}`
+                    : ""}
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">SHA-256</th>
+                <td>
+                  <code>{summaryData && summaryData.provenance ? shortHash(summaryData.provenance.sha256) : "—"}</code>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">File modified</th>
+                <td>{summaryData && summaryData.provenance ? summaryData.provenance.file_modified : "—"}</td>
+              </tr>
+              <tr>
+                <th scope="row">Loaded by this service</th>
+                <td>
+                  {summaryData && summaryData.provenance ? summaryData.provenance.loaded_at : "—"}
+                  {summaryData && summaryData.provenance && summaryData.provenance.loaded_at
+                    ? ` · ${formatAge(summaryData.provenance.loaded_at)}`
+                    : ""}
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">API health read</th>
+                <td>
+                  {healthData && healthData.timestamp ? healthData.timestamp : "—"}
+                  {healthData && healthData.timestamp ? ` · ${formatAge(healthData.timestamp)}` : ""}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="method-block">
+        <h2 className="section-title">Element epochs</h2>
+        {summaryData && summaryData.epoch ? (
+          <>
+            <p>
+              This export mixes element epochs: <strong>{summaryData.epoch.distinct}</strong> distinct epochs between{" "}
+              <strong>{formatJulianDate(summaryData.epoch.min_jd)}</strong> and{" "}
+              <strong>{formatJulianDate(summaryData.epoch.max_jd)}</strong> (JD {summaryData.epoch.min_jd} to{" "}
+              {summaryData.epoch.max_jd}).{" "}
+              {summaryData.epoch.dominant
+                ? `${summaryData.epoch.dominant.rows.toLocaleString()} rows (${(
+                    (summaryData.epoch.dominant.rows / summaryData.rows) *
+                    100
+                  ).toFixed(1)}%) share the epoch ${summaryData.epoch.dominant.jd}, which is ${formatJulianDate(
+                    summaryData.epoch.dominant.jd
+                  )}.`
+                : ""}
+            </p>
+            <p className="hint">
+              {summaryData.epoch.note} Comparing two orbits drawn together is therefore approximate unless their
+              epochs agree, and the epoch shown on each record is the one its elements belong to.
+            </p>
+          </>
+        ) : (
+          <p className="hint">Epoch summary loads with the dataset summary.</p>
+        )}
+      </section>
+
+      <section className="method-block">
+        <h2 className="section-title">Training scope and methodology</h2>
+        {model ? (
+          <>
+            <dl className="fact-grid">
+              <div>
+                <dt>Training rows</dt>
+                <dd>{model.metrics.train_rows ? model.metrics.train_rows.toLocaleString() : "—"}</dd>
+              </div>
+              <div>
+                <dt>Held-out rows</dt>
+                <dd>{model.metrics.test_rows ? model.metrics.test_rows.toLocaleString() : "—"}</dd>
+              </div>
+              <div>
+                <dt>Split</dt>
+                <dd>
+                  {model.metrics.train_rows && model.metrics.test_rows
+                    ? `${Math.round(
+                        (model.metrics.train_rows / (model.metrics.train_rows + model.metrics.test_rows)) * 100
+                      )} / ${Math.round(
+                        (model.metrics.test_rows / (model.metrics.train_rows + model.metrics.test_rows)) * 100
+                      )}`
+                    : "—"}
+                </dd>
+              </div>
+              <div>
+                <dt>Seed</dt>
+                <dd>
+                  {model.hyperparameters && model.hyperparameters.random_state != null
+                    ? model.hyperparameters.random_state
+                    : "—"}
+                </dd>
+              </div>
+            </dl>
+            <p className="hint">
+              Trained {model.trained_at || "—"} with {model.algorithm || "the model"} over{" "}
+              {(model.features || []).join(", ") || "a, e, i"} against the export&apos;s own{" "}
+              <code>{model.target || "Orbit_type"}</code> label. Dataset hash at training time{" "}
+              <code>{model.dataset ? shortHash(model.dataset.sha256) : "—"}</code>, which can be compared with the
+              hash above.
+            </p>
+            <p className="hint">
+              Small classes are the weak part and are reported rather than averaged away: the per-class table on the
+              classifier page carries each class&apos;s precision, recall and support, including classes with only a
+              handful of held-out rows.
+            </p>
+          </>
+        ) : (
+          <p className="hint">Model card loads from /api/model.</p>
+        )}
+      </section>
       <section className="method-block">
         <h2 className="section-title">API</h2>
         <p className="method-block__note">

@@ -347,3 +347,15 @@ The smaller entry is a 1 px HUD unit shift in the same reflow.
 
 Fix direction, not yet done: make the phone layout's height content-driven instead of
 `100svh`-driven, so the footer's position does not depend on when the viewport unit resolves.
+
+## Current suites (14 December 2026)
+
+- Frontend: `CI=true npx react-scripts test --watchAll=false` -> 37 tests in 6 suites. New since the
+  directive: `src/lib/urlState.test.js` (5), `src/lib/export.test.js` (4), `src/lib/provenance.test.js`
+  (5).
+- Backend: `python3 -m pytest -q` -> 22 tests. New: `tests/test_sbdb.py` (10, stubbed JPL responses,
+  no network) and two provenance tests in `tests/test_api.py`.
+- Browser checks: `npm run qa` (twelve viewports, HUD agreement, overflow, interaction, no-WebGL
+  fallback) and `npm run qa:labels` (every label against every other label, the Sun glow, the marker
+  and the frame, on five orbit shapes at two viewports). The label check found a real defect on its
+  first run: "Q 2091.43" was drawn outside the frame on the a=1058 AU record.

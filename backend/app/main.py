@@ -97,6 +97,8 @@ async def health():
         "model_loaded": model_ok,
         "dataset_loaded": dataset_ok,
         "dataset_rows": dataset_service.row_count,
+        "dataset_loaded_at": dataset_service.loaded_at,
+        "dataset_file_modified": dataset_service.file_modified,
         "model_version": ml_service.meta.get("model_version"),
         "prediction_log_ready": bool(getattr(app.state, "prediction_log_ready", False)),
         "uptime_seconds": round(time.time() - STARTED_AT, 3),

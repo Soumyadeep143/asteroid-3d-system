@@ -56,3 +56,16 @@ re-measured on that deployment.
   the numbers hold.
 - 15 December: P1 — rate limiting, body cap, CSP, history surface, CI wiring.
 - P2 dates are not set, because they depend on a decision about the CRA-to-Vite migration.
+
+## Status against the master directive (14 December 2026)
+
+P0 is implemented end to end and verified on a local production build against the live API; it is not
+verified on the live site because the Vercel build is rate limited (see DEPLOYMENT_REPORT.md).
+
+- Provenance, data freshness, element epochs (50 distinct, 2004-06-10 to 2021-07-05, mixed-epoch
+  warning), training scope and methodology, and the prediction-versus-determination distinction are
+  all on the Method page and the classifier result.
+- P1 delivered: SBDB designation search, element/class/NEO/PHA filters, detail panel, share links,
+  CSV/JSON export with an honest cap, time controls, legend, accessible controls, freshness indicator.
+- P1 remaining: compare two objects, saved collections.
+- P2 untouched: scheduled refresh, historical comparison, public API keys.

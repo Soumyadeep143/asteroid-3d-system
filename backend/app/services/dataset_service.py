@@ -4,9 +4,12 @@ The dataset has no name or designation column, so a record is addressed by its
 row index in the shipped file ("record id") plus its orbital elements.
 """
 
+import hashlib
 import json
 import logging
+import os
 import re
+from datetime import datetime, timezone
 from typing import Any, Dict, Iterable, List, Optional
 
 import numpy as np
@@ -68,6 +71,10 @@ class DatasetService:
         self.df: Optional[pd.DataFrame] = None
         self.error: Optional[str] = None
         self._ref_matrix: Optional[np.ndarray] = None
+        self.loaded_at: Optional[str] = None
+        self.file_modified: Optional[str] = None
+        self.file_sha256: Optional[str] = None
+        self.file_bytes: Optional[int] = None
 
     # ------------------------------------------------------------------ load
     def load(self) -> bool:
@@ -96,6 +103,18 @@ class DatasetService:
         self.df = df
         self.error = None
         self._ref_matrix = None
+        self.loaded_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        try:
+            stat = os.stat(self.path)
+            self.file_modified = datetime.fromtimestamp(stat.st_mtime, timezone.utc).isoformat(timespec="seconds")
+            self.file_bytes = int(stat.st_size)
+            digest = hashlib.sha256()
+            with open(self.path, "rb") as handle:
+                for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            self.file_sha256 = digest.hexdigest()
+        except OSError as exc:  # pragma: no cover - filesystem dependent
+            logger.warning("dataset provenance unavailable: %s", exc)
         logger.info("dataset loaded: %s rows from %s", len(df), self.path)
         return True
 
@@ -148,8 +167,33 @@ class DatasetService:
                 "mean": float(series.mean()),
                 "std": float(series.std()),
             }
+        epochs = self.df["epoch"].dropna()
+        epoch_counts = epochs.value_counts()
+        epoch_summary = {
+            "distinct": int(epoch_counts.size),
+            "min_jd": float(epochs.min()) if epoch_counts.size else None,
+            "max_jd": float(epochs.max()) if epoch_counts.size else None,
+            "dominant": (
+                {"jd": float(epoch_counts.index[0]), "rows": int(epoch_counts.iloc[0])}
+                if epoch_counts.size
+                else None
+            ),
+            "mixed": bool(epoch_counts.size > 1),
+            "note": (
+                "The export mixes element epochs: each record's orbit is the osculating ellipse at its own "
+                "epoch, so two records on screen can be years apart. Every record carries its own epoch."
+            ),
+        }
         return {
             "rows": self.row_count,
+            "epoch": epoch_summary,
+            "provenance": {
+                "path": self.path,
+                "loaded_at": self.loaded_at,
+                "file_modified": self.file_modified,
+                "sha256": self.file_sha256,
+                "bytes": self.file_bytes,
+            },
             "classes": self.class_counts(),
             "ranges": ranges,
             "flags": {

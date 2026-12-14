@@ -39,7 +39,7 @@ export default function PredictionReport({ result, variant = "full" }) {
       <div className="report__head">
         <ConfidenceGauge value={top.confidence} orbitClass={top.orbit_class} />
         <div className="report__verdict">
-          <span className="report__eyebrow">Predicted class</span>
+          <span className="report__eyebrow">Model prediction · not an authoritative determination</span>
           <span className="report__class" style={{ color: classColor(top.orbit_class) }}>
             {classLabel(top.orbit_class)}
           </span>
@@ -47,6 +47,11 @@ export default function PredictionReport({ result, variant = "full" }) {
           <p className="report__note">
             Confidence is the share of the forest's 120 trees that voted for this class, not a calibrated probability
             of being correct.
+          </p>
+          <p className="report__note">
+            This class comes from a Random Forest reading only a, e and i. It is not an orbital determination and does
+            not replace one: an authoritative designation and element set comes from JPL&apos;s Small-Body Database,
+            which this console can look up on request for a record.
           </p>
           {full ? (
             <p className="report__note">

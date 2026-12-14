@@ -42,3 +42,17 @@ Base URL: `https://asteroid-3d-api.onrender.com` (frontend reads `REACT_APP_API_
 - **CORS**: `ALLOWED_ORIGINS` list plus `ALLOWED_ORIGIN_REGEX` for Vercel previews. Verified:
   `https://asteroid-orbit-lab.vercel.app` and `http://localhost:3000` are echoed; an unknown
   origin receives no `access-control-allow-origin` header.
+
+## Designation lookup (JPL SBDB)
+
+These exist because the bundled export has no name or designation column. They resolve one record at
+a time; a record that cannot be matched to exactly one SBDB object returns unresolved rather than
+borrowing a neighbour's name.
+
+| Feature | API | Method | Auth | Request | Response | Persistence | Error handling | Tests | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| Resolve a record's designation | `https://ssd-api.jpl.nasa.gov/sbdb_query.api` via `GET /api/sbdb/match` | GET | none (JPL public API) | `a`, `e`, `i`, optional `tolerance` (<= 0.02, default 0.001) | `status` matched / ambiguous / unresolved, the SBDB object with its elements and epoch, and the deltas to ours | none; 24 h in-process cache | 503 with the reason when JPL is unreachable; timeout 12 s | `tests/test_sbdb.py` (10 tests, stubbed, no network) + live check: record 37513 resolved to 594913 'Aylo'chaxnim (2020 AV2) | Verified |
+| Search by designation or name | `https://ssd-api.jpl.nasa.gov/sbdb.api` via `GET /api/sbdb/search` | GET | none | `q` (2-60 chars) | `status` found / not_found, the object with full name, class, elements, epoch, last observation | 24 h in-process cache | 503 with the reason when JPL is unreachable; not_found is a 200 with the reason | `tests/test_sbdb.py` + live check: `q=Eros` returns 433 Eros (A898 PA) from the deployed API | Verified |
+
+Note: the SBDB API sends no CORS headers, so the browser never calls it directly. Both calls go
+through this backend, which also keeps the tolerance rule in one place.

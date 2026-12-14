@@ -111,3 +111,22 @@ def test_model_card_reports_measured_metrics(client):
     assert body["metrics"]["accuracy"] > 0.9
     assert len(body["feature_importances"]) == 3
     assert body["dataset"]["has_designations"] is False
+
+
+def test_summary_reports_epoch_and_provenance(client):
+    body = client.get("/api/dataset/summary").json()
+    epoch = body["epoch"]
+    assert epoch["distinct"] > 1, "the export mixes element epochs"
+    assert epoch["mixed"] is True
+    assert epoch["dominant"]["rows"] > 0
+    assert epoch["min_jd"] <= epoch["dominant"]["jd"] <= epoch["max_jd"]
+    provenance = body["provenance"]
+    assert len(provenance["sha256"]) == 64
+    assert provenance["loaded_at"] and provenance["file_modified"]
+    assert provenance["bytes"] > 0
+
+
+def test_health_reports_when_the_dataset_was_loaded(client):
+    body = client.get("/health").json()
+    assert body["dataset_loaded_at"]
+    assert body["dataset_file_modified"]

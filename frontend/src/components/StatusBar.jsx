@@ -1,4 +1,5 @@
 import React from "react";
+import { formatAge } from "../lib/provenance";
 export default function StatusBar({ summary, health, sceneStats }) {
   const rows = summary.data ? summary.data.rows.toLocaleString() : "—";
   const rendered = sceneStats ? sceneStats.orbits : 0;
@@ -9,6 +10,9 @@ export default function StatusBar({ summary, health, sceneStats }) {
       <div className="statusbar__group">
         <span className="statusbar__item">
           dataset <strong>{rows}</strong> records
+        </span>
+        <span className="statusbar__item statusbar__item--fresh">
+          data {health.data && health.data.dataset_loaded_at ? formatAge(health.data.dataset_loaded_at) : "—"}
         </span>
         <span className="statusbar__item">
           scene <strong>{rendered}</strong> orbits · <strong>{markers}</strong> markers

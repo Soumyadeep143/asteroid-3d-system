@@ -16,6 +16,7 @@ async def dataset_summary():
     """Row counts, class distribution, element ranges and provenance."""
     summary = dataset_service.summary()
     summary["provenance"] = {
+        **summary.get("provenance", {}),
         "path": "backend/train_dataset.csv",
         "has_designations": False,
         "note": (
