@@ -25,6 +25,13 @@ production build and the live API; none is verified on the live site yet.
 | Invalid elements and missing records | `isReadableRecord` guard with its own message; API 404 path; malformed-record guard | done |
 | Training scope and evaluation methodology inspectable | Method > "Training scope and methodology": 63,271 train / 15,818 held-out, 80/20, seed 42, algorithm, features, target label, dataset hash at training time, and where the per-class table lives | done |
 
+**Epoch coherence.** The export's mixed epochs are not only stated: the Orrery carries a one-line
+warning in the HUD ("each orbit is the osculating ellipse at its own epoch, 2004-06-10 to 2021-07-05,
+positions are illustrative, not a simultaneous snapshot"), the filter panel has an "Element epoch"
+selector built from the dataset's own epoch counts, and the API takes `epoch` as an exact-match
+filter so a scene can be restricted to one coherent snapshot. The HUD line changes to say the scene
+is coherent when an epoch is selected. Compare-objects, when built, must refuse or warn across epochs.
+
 **P1 - IMPLEMENTING.** Done: search by designation and name (JPL SBDB, on demand, labelled as JPL
 data), filters by class / NEO / PHA / element ranges, object detail (rail panel and page variant),
 share links (URL hash carries view, filters, page, sort, selection), CSV and JSON export with an

@@ -44,6 +44,13 @@ async def list_asteroids(
     i_max: Optional[float] = Query(None, ge=0, le=180),
     neo: Optional[bool] = Query(None, description="Only near-Earth objects (or only non-NEOs)."),
     pha: Optional[bool] = Query(None, description="Only potentially hazardous asteroids (or only non-PHAs)."),
+    epoch: Optional[float] = Query(
+        None,
+        description=(
+            "Only records whose element epoch is exactly this Julian date. Elements at another epoch are a "
+            "different solution, so this is an exact match rather than a range."
+        ),
+    ),
     sort: str = Query("id"),
     order: str = Query("asc", pattern="^(asc|desc)$"),
 ):
@@ -63,6 +70,7 @@ async def list_asteroids(
         i_max=i_max,
         neo=neo,
         pha=pha,
+        epoch=epoch,
         sort=sort,
         order=order,
     )

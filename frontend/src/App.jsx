@@ -92,6 +92,7 @@ export default function App() {
     filters.iMax,
     filters.neo,
     filters.pha,
+    filters.epoch,
     sort.field,
     sort.order,
   ]);
@@ -111,6 +112,7 @@ export default function App() {
         iMax: filters.iMax,
         neo: filters.neo,
         pha: filters.pha,
+        epoch: filters.epoch === null ? undefined : filters.epoch,
         sort: sort.field,
         order: sort.order,
       }),
@@ -126,6 +128,7 @@ export default function App() {
       filters.iMax,
       filters.neo,
       filters.pha,
+      filters.epoch,
       sort.field,
       sort.order,
     ]
@@ -189,6 +192,7 @@ export default function App() {
       iMax: filters.iMax,
       neo: filters.neo,
       pha: filters.pha,
+      epoch: filters.epoch === null ? undefined : filters.epoch,
       sort: sort.field,
       order: sort.order,
     }),
@@ -203,6 +207,7 @@ export default function App() {
       filters.iMax,
       filters.neo,
       filters.pha,
+      filters.epoch,
       sort.field,
       sort.order,
     ]

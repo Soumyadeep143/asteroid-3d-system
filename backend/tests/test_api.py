@@ -140,3 +140,14 @@ def test_model_card_exposes_the_training_configuration(client):
     assert body["hyperparameters"]["random_state"] is not None
     assert body["metrics"]["train_rows"] > 0
     assert len(body["dataset"]["sha256"]) == 64
+
+
+def test_epoch_filter_is_an_exact_match(client):
+    summary = client.get("/api/dataset/summary").json()
+    dominant = summary["epoch"]["dominant"]["jd"]
+    body = client.get("/api/asteroids", params={"limit": 5, "epoch": dominant}).json()
+    assert body["total"] == summary["epoch"]["dominant"]["rows"]
+    assert all(item["epoch"] == dominant for item in body["items"])
+    # A different epoch is a different set of solutions, not a subset.
+    other = client.get("/api/asteroids", params={"limit": 5, "epoch": summary["epoch"]["max_jd"]}).json()
+    assert other["total"] < body["total"]

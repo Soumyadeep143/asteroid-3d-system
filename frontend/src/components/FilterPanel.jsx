@@ -1,6 +1,7 @@
 import React from "react";
 import RangeSlider from "./RangeSlider";
 import { CLASS_COLORS, classColor, classLabel } from "../constants";
+import { formatJulianDate } from "../lib/provenance";
 import { LoadingBlock, ErrorBlock } from "./States";
 
 export default function FilterPanel({ filters, onChange, onReset, summary, activeCount }) {
@@ -106,6 +107,29 @@ export default function FilterPanel({ filters, onChange, onReset, summary, activ
         ) : (
           <LoadingBlock label="Loading ranges" lines={3} />
         )}
+      </section>
+
+      <section className="section">
+        <h2 className="section__title">Element epoch</h2>
+        <select
+          className="input"
+          value={filters.epoch === null || filters.epoch === undefined ? "" : String(filters.epoch)}
+          onChange={(event) =>
+            onChange({ ...filters, epoch: event.target.value === "" ? null : Number(event.target.value) })
+          }
+          aria-label="Filter by element epoch"
+        >
+          <option value="">Any epoch (mixed)</option>
+          {(summary.data && summary.data.epoch && summary.data.epoch.top ? summary.data.epoch.top : []).map((item) => (
+            <option key={item.jd} value={item.jd}>
+              {formatJulianDate(item.jd)} · JD {item.jd} · {item.rows.toLocaleString()} rows
+            </option>
+          ))}
+        </select>
+        <p className="hint">
+          Elements at different epochs are different solutions. Restricting to one epoch gives a scene whose orbits
+          share a moment.
+        </p>
       </section>
 
       <section className="section">

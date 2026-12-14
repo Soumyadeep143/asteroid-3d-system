@@ -104,6 +104,7 @@ export function listAsteroids({
   iMax,
   neo,
   pha,
+  epoch,
   sort,
   order,
   signal,
@@ -121,6 +122,7 @@ export function listAsteroids({
     i_max: iMax,
     neo: neo ? "true" : undefined,
     pha: pha ? "true" : undefined,
+    epoch,
     sort,
     order,
   });

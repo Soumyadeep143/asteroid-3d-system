@@ -6,6 +6,7 @@ import FilterPanel from "../components/FilterPanel";
 import MissionHud from "../components/MissionHud";
 import PredictionPanel from "../components/PredictionPanel";
 import { LoadingBlock } from "../components/States";
+import { formatJulianDate } from "../lib/provenance";
 import { PAGE_SIZE, classColor, classLabel } from "../constants";
 
 const Scene3D = React.lazy(() => import("../components/Scene3D"));
@@ -46,6 +47,17 @@ export default function OrreryView({
   const [painted, setPainted] = useState(false);
   const mobile = mode === "mobile";
   const tablet = mode === "tablet";
+
+  const epochNote =
+    summary.data && summary.data.epoch && summary.data.epoch.mixed
+      ? filters.epoch === null || filters.epoch === undefined
+        ? `Epochs are mixed: each orbit is the osculating ellipse at its own epoch, ${formatJulianDate(
+            summary.data.epoch.min_jd
+          )} to ${formatJulianDate(
+            summary.data.epoch.max_jd
+          )}. Positions are illustrative, not a simultaneous snapshot.`
+        : `All orbits share epoch ${formatJulianDate(filters.epoch)} (JD ${filters.epoch}), so this scene is a coherent snapshot.`
+      : null;
 
   const inspector = (
     <>
@@ -96,6 +108,7 @@ export default function OrreryView({
         </div>
 
         <MissionHud
+          epochNote={epochNote}
           summary={summary}
           modelCard={modelCard}
           sceneStats={sceneStats}
@@ -183,7 +196,7 @@ export default function OrreryView({
 
         <p className="stage__hint">
           Drag to orbit · scroll to zoom · click a marker to inspect · each orbit line is the two-body solution for that
-          record's elements
+          record&apos;s elements
         </p>
         {reducedMotion ? (
           <p className="stage__note">Reduced motion is on: animation, auto-rotation and camera easing are disabled.</p>

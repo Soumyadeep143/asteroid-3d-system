@@ -179,6 +179,10 @@ class DatasetService:
                 else None
             ),
             "mixed": bool(epoch_counts.size > 1),
+            "top": [
+                {"jd": float(jd), "rows": int(rows)}
+                for jd, rows in epoch_counts.head(12).items()
+            ],
             "note": (
                 "The export mixes element epochs: each record's orbit is the osculating ellipse at its own "
                 "epoch, so two records on screen can be years apart. Every record carries its own epoch."
@@ -220,6 +224,7 @@ class DatasetService:
         i_max: Optional[float] = None,
         neo: Optional[bool] = None,
         pha: Optional[bool] = None,
+        epoch: Optional[float] = None,
         sort: str = "id",
         order: str = "asc",
     ) -> Dict[str, Any]:
@@ -236,6 +241,12 @@ class DatasetService:
         df = self.df
         mask = np.ones(len(df), dtype=bool)
         applied: Dict[str, Any] = {}
+
+        if epoch is not None:
+            # Exact match: elements at a different epoch are a different solution,
+            # so "near enough" would mix two incoherent snapshots.
+            mask &= (df["epoch"] == float(epoch)).to_numpy()
+            applied["epoch"] = float(epoch)
 
         classes = [c for c in (orbit_class or []) if c]
         if classes:

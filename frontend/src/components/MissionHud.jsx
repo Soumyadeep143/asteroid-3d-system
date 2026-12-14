@@ -24,7 +24,7 @@ function Stat({ label, value, unit, digits = 0, hint, animate }) {
 
 // The overlay that tells a first-time visitor what they are looking at before
 // they touch a control: dataset size, model quality and what is on screen.
-export default function MissionHud({ summary, modelCard, sceneStats, reducedMotion, compact = false }) {
+export default function MissionHud({ summary, modelCard, sceneStats, reducedMotion, epochNote, compact = false }) {
   const rows = summary.data ? summary.data.rows : null;
   const classes = summary.data ? summary.data.classes.length : null;
   const accuracy = modelCard.data ? modelCard.data.metrics.accuracy * 100 : null;
@@ -46,11 +46,14 @@ export default function MissionHud({ summary, modelCard, sceneStats, reducedMoti
         <Stat label="Near-Earth" value={neo} hint="flagged" animate={!reducedMotion} />
       </div>
       {!compact ? (
-        <p className="hud__foot">
+        <>
+          <p className="hud__foot">
           {sceneStats
             ? `Scene: ${sceneStats.orbits} orbits · ${sceneStats.markers} markers from the current page.`
             : "Scene loading from the current catalogue page."}
-        </p>
+          </p>
+          {epochNote ? <p className="hud__epoch">{epochNote}</p> : null}
+        </>
       ) : null}
     </section>
   );

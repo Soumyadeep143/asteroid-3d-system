@@ -27,6 +27,8 @@ export function parseHash(hash) {
   }
   if (params.get("neo") === "1") filters.neo = true;
   if (params.get("pha") === "1") filters.pha = true;
+  const epoch = Number(params.get("epoch"));
+  if (Number.isFinite(epoch) && epoch > 0) filters.epoch = epoch;
 
   const page = Number(params.get("page"));
   if (Number.isInteger(page) && page > 0) state.page = page;
@@ -50,6 +52,7 @@ export function buildHash({ view, filters, page, sort, id }) {
   }
   if (filters.neo) params.set("neo", "1");
   if (filters.pha) params.set("pha", "1");
+  if (filters.epoch !== null && filters.epoch !== undefined) params.set("epoch", String(filters.epoch));
   if (page > 0) params.set("page", String(page));
   if (sort && (sort.field !== "a" || sort.order !== "asc")) {
     params.set("sort", sort.field);

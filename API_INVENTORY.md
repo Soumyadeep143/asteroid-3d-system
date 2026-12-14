@@ -56,3 +56,12 @@ borrowing a neighbour's name.
 
 Note: the SBDB API sends no CORS headers, so the browser never calls it directly. Both calls go
 through this backend, which also keeps the tolerance rule in one place.
+
+## Epoch filtering
+
+`GET /api/asteroids?epoch=<julian-date>` restricts the catalogue to records whose element epoch is
+exactly that Julian date. Exact match, not a range: elements at a different epoch are a different
+solution, so a tolerance would mix two incoherent snapshots. `GET /api/dataset/summary` returns
+`epoch.distinct`, `epoch.min_jd`, `epoch.max_jd`, `epoch.dominant` and `epoch.top` (the twelve
+largest epochs with their row counts), which is what the filter panel is built from. Covered by
+`test_epoch_filter_is_an_exact_match`.

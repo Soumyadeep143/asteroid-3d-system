@@ -83,6 +83,7 @@ export const DEFAULT_FILTERS = {
   iMax: 180,
   neo: false,
   pha: false,
+  epoch: null,
 };
 
 export const PAGE_SIZE = 50;
@@ -98,6 +99,7 @@ export function countActiveFilters(filters, ranges) {
   }
   if (filters.neo) count += 1;
   if (filters.pha) count += 1;
+  if (filters.epoch !== null && filters.epoch !== undefined) count += 1;
   return count;
 }
 
