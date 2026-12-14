@@ -54,6 +54,7 @@ export default function App() {
   const [page, setPage] = useState(linked ? linked.page : 0);
   const [sort, setSort] = useState(linked ? linked.sort : { field: "a", order: "asc" });
   const [selectedId, setSelectedId] = useState(linked ? linked.id : null);
+  const [compareSlots, setCompareSlots] = useState([null, null]);
   const [exporting, setExporting] = useState(null);
   const [exportNote, setExportNote] = useState("");
   const [shareNote, setShareNote] = useState("");
@@ -358,6 +359,8 @@ export default function App() {
             exportNote={exportNote}
             onShare={shareLink}
             shareNote={shareNote}
+            compareSlots={compareSlots}
+            onCompareSlots={setCompareSlots}
           />
         ) : null}
 

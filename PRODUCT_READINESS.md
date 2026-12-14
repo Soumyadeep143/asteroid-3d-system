@@ -32,11 +32,12 @@ selector built from the dataset's own epoch counts, and the API takes `epoch` as
 filter so a scene can be restricted to one coherent snapshot. The HUD line changes to say the scene
 is coherent when an epoch is selected. Compare-objects, when built, must refuse or warn across epochs.
 
-**P1 - IMPLEMENTING.** Done: search by designation and name (JPL SBDB, on demand, labelled as JPL
+**P1 - IMPLEMENTING (all items built; not verified on the live site).** Done: search by designation and name (JPL SBDB, on demand, labelled as JPL
 data), filters by class / NEO / PHA / element ranges, object detail (rail panel and page variant),
 share links (URL hash carries view, filters, page, sort, selection), CSV and JSON export with an
 honest row cap, time controls and playback rate, legend, accessible controls, data freshness
-indicator in the status strip. Not done: compare objects, saved collections.
+indicator in the status strip, compare two objects (refusing across epochs), saved collections
+(browser-local, with the storage limit stated). P1 is now complete.
 
 **P2 - NOT STARTED.** Scheduled refresh, historical comparisons, public developer API keys.
 

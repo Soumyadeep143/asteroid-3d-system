@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import CatalogTable from "../components/CatalogTable";
+import ComparePanel from "../components/ComparePanel";
 import DesignationSearch from "../components/DesignationSearch";
 import Drawer from "../components/Drawer";
 import FilterPanel from "../components/FilterPanel";
@@ -25,8 +26,11 @@ export default function CatalogView({
   exportNote,
   onShare,
   shareNote,
+  compareSlots,
+  onCompareSlots,
 }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
   const mobile = mode === "mobile";
 
   const filterPanel = (
@@ -80,6 +84,9 @@ export default function CatalogView({
             <button type="button" className="btn btn--compact" onClick={onShare}>
               Copy link
             </button>
+            <button type="button" className="btn btn--compact" onClick={() => setCompareOpen(true)}>
+              Compare
+            </button>
             <span className="catalog-bar__note" role="status">
               {exportNote || shareNote}
             </span>
@@ -109,6 +116,16 @@ export default function CatalogView({
           />
         </div>
       </div>
+
+      <Drawer
+        open={compareOpen}
+        title="Compare and collections"
+        onClose={() => setCompareOpen(false)}
+        side="right"
+        id="compare"
+      >
+        <ComparePanel slots={compareSlots} onSlots={onCompareSlots} />
+      </Drawer>
 
       {mobile ? (
         <Drawer open={filtersOpen} title="Filters" onClose={() => setFiltersOpen(false)} side="right" id="filters">

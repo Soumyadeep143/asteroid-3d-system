@@ -289,3 +289,59 @@
      may grow the block; nothing above it moves. */
   min-height: 220px;
 }
+
+/* Compare and collections */
+.compare__slots {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+
+.compare__slot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 140px;
+}
+
+.compare__slotLabel {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--faint);
+}
+
+.compare__collections {
+  margin-top: var(--gap);
+  border-top: 1px solid var(--line);
+  padding-top: var(--gap);
+}
+
+.compare__saveRow {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.compare__list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.compare__list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: var(--step--1);
+}
+
+.compare__actions {
+  display: flex;
+  gap: 6px;
+}

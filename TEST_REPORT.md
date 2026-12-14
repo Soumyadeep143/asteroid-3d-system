@@ -350,12 +350,20 @@ Fix direction, not yet done: make the phone layout's height content-driven inste
 
 ## Current suites (14 December 2026)
 
-- Frontend: `CI=true npx react-scripts test --watchAll=false` -> 37 tests in 6 suites. New since the
+- Frontend: `CI=true npx react-scripts test --watchAll=false` -> 49 tests in 8 suites. New since the
   directive: `src/lib/urlState.test.js` (5), `src/lib/export.test.js` (4), `src/lib/provenance.test.js`
-  (5).
+  (5), `src/lib/compare.test.js` (6) and `src/lib/collections.test.js` (6).
 - Backend: `python3 -m pytest -q` -> 22 tests. New: `tests/test_sbdb.py` (10, stubbed JPL responses,
   no network) and two provenance tests in `tests/test_api.py`.
 - Browser checks: `npm run qa` (twelve viewports, HUD agreement, overflow, interaction, no-WebGL
   fallback) and `npm run qa:labels` (every label against every other label, the Sun glow, the marker
   and the frame, on five orbit shapes at two viewports). The label check found a real defect on its
   first run: "Q 2091.43" was drawn outside the frame on the a=1058 AU record.
+
+## Compare and collections (14 December 2026)
+
+Browser check at 1366 against the local build and the local API: two records from the same epoch
+(#0, #1 at JD 2459200.5) produce the eight-row comparison table with deltas; a record at JD
+2459000.5 in the second slot replaces the table with a refusal naming both epochs and both record
+ids, and stating what to do about it. A collection saved as "epoch pair" survives a page reload
+("epoch pair · 2 records · 0, 1").
