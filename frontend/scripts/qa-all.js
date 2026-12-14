@@ -6,6 +6,11 @@ const fs = require("fs");
 const path = require("path");
 
 const BASE = process.env.QA_URL || "https://asteroid-orbit-lab.vercel.app";
+// The API sleeps when idle. A run that starts against a cold API screenshots the
+// loading state at every width and looks like a product defect, so warm it first
+// and record how long that took: a cold start should be visible in the report,
+// not mistaken for a broken HUD.
+const API = process.env.QA_API || "https://asteroid-3d-api.onrender.com";
 const OUT = process.env.QA_OUT || path.join(__dirname, "..", "qa-output");
 const VIEWPORTS = [
   [320, 568], [360, 800], [375, 812], [390, 844], [430, 932], [600, 960],
@@ -40,6 +45,9 @@ async function openView(page, label, width) {
     args: ["--no-sandbox", "--enable-unsafe-swiftshader", "--disable-dev-shm-usage"],
   });
   const report = { url: BASE, ranAt: new Date().toISOString(), viewports: [], hud: [], overflow: [], errors: [], checks: {} };
+  const warmStart = Date.now();
+  await fetch(`${API}/api/dataset/summary`).then((r) => r.text()).catch(() => null);
+  report.apiWarmMs = Date.now() - warmStart;
 
   for (const [w, h] of VIEWPORTS) {
     const name = `${w}x${h}`;

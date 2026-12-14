@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { getAsteroid } from "../api/client";
 import { compareRecords, formatCompareValue, formatDelta } from "../lib/compare";
 import { deleteCollection, loadCollections, saveCollection } from "../lib/collections";
@@ -39,6 +39,25 @@ export default function ComparePanel({ slots, onSlots }) {
 
   const [left, right] = records;
   const verdict = left && right ? compareRecords(left, right) : null;
+  const showTable = Boolean(verdict && verdict.ok);
+
+  // A horizontally scrolling table that gives no sign it scrolls reads as a
+  // clipped table. Below the width where all four columns fit, say so.
+  const wrapRef = useRef(null);
+  const [scrollable, setScrollable] = useState(false);
+  useEffect(() => {
+    const node = wrapRef.current;
+    if (!node) {
+      setScrollable(false);
+      return undefined;
+    }
+    const measure = () => setScrollable(node.scrollWidth > node.clientWidth + 1);
+    measure();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [showTable, left, right]);
 
   const setSlot = (index, value) => {
     const next = [...slots];
@@ -97,7 +116,7 @@ export default function ComparePanel({ slots, onSlots }) {
       ) : null}
 
       {verdict && verdict.ok ? (
-        <div className="table-wrap">
+        <div className="table-wrap" ref={wrapRef}>
           <table className="data-table data-table--compact">
             <caption className="sr-only">
               Comparison of record {left.id} and record {right.id}, both at epoch {verdict.epoch}
@@ -122,6 +141,12 @@ export default function ComparePanel({ slots, onSlots }) {
             </tbody>
           </table>
         </div>
+      ) : null}
+
+      {showTable && scrollable ? (
+        <p className="hint compare__scrollHint">
+          The table scrolls sideways; the Δ column sits at its right edge.
+        </p>
       ) : null}
 
       <section className="compare__collections">

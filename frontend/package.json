@@ -19,7 +19,8 @@
     "qa": "node scripts/qa-all.js",
     "qa:local": "node scripts/qa-all.js",
     "qa:labels": "node scripts/qa-labels.js",
-    "qa:android": "node scripts/qa-android-emulation.js"
+    "qa:android": "node scripts/qa-android-emulation.js",
+    "qa:compare": "node scripts/qa-compare.js"
   },
   "eslintConfig": {
     "extends": [

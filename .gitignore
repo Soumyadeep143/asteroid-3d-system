@@ -53,3 +53,7 @@ Thumbs.db
 
 # Vercel CLI state: contains pulled production env values, never commit it
 .vercel/
+
+# QA run output (screenshots and reports), never committed
+qa/
+frontend/qa-output/
