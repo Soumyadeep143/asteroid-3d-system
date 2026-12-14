@@ -50,6 +50,8 @@ class MLService:
             "error": self.error,
             "model_version": self.meta.get("model_version"),
             "algorithm": self.meta.get("algorithm"),
+            "hyperparameters": self.meta.get("hyperparameters", {}),
+            "target": self.meta.get("target"),
             "features": self.meta.get("features"),
             "classes": self.meta.get("classes", []),
             "metrics": self.meta.get("metrics", {}),
@@ -180,6 +182,8 @@ class MLService:
             "model": {
                 "model_version": self.meta.get("model_version"),
                 "algorithm": self.meta.get("algorithm"),
+            "hyperparameters": self.meta.get("hyperparameters", {}),
+            "target": self.meta.get("target"),
                 "features": self.meta.get("features"),
                 "trained_at": self.meta.get("trained_at"),
                 "accuracy": (self.meta.get("metrics") or {}).get("accuracy"),

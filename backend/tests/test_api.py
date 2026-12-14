@@ -130,3 +130,13 @@ def test_health_reports_when_the_dataset_was_loaded(client):
     body = client.get("/health").json()
     assert body["dataset_loaded_at"]
     assert body["dataset_file_modified"]
+
+
+def test_model_card_exposes_the_training_configuration(client):
+    body = client.get("/api/model").json()
+    assert body["algorithm"]
+    assert body["target"] == "Orbit_type"
+    assert body["hyperparameters"]["n_estimators"] > 0
+    assert body["hyperparameters"]["random_state"] is not None
+    assert body["metrics"]["train_rows"] > 0
+    assert len(body["dataset"]["sha256"]) == 64

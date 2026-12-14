@@ -82,8 +82,8 @@ export default function MethodView({ health, summary, modelCard }) {
               <dd>{model ? `${(model.metrics.accuracy * 100).toFixed(2)}%` : "—"}</dd>
             </div>
             <div>
-              <dt>API version</dt>
-              <dd>{healthData && healthData.version ? healthData.version : "—"}</dd>
+              <dt>Model version</dt>
+              <dd>{healthData && healthData.model_version ? healthData.model_version : "—"}</dd>
             </div>
           </dl>
         </div>
@@ -179,7 +179,7 @@ export default function MethodView({ health, summary, modelCard }) {
               </tr>
               <tr>
                 <th scope="row">Rows served</th>
-                <td className="num">{summaryData ? summaryData.rows.toLocaleString() : "—"}</td>
+                <td>{summaryData ? summaryData.rows.toLocaleString() : "—"}</td>
               </tr>
               <tr>
                 <th scope="row">File</th>
