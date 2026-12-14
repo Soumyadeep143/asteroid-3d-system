@@ -367,3 +367,11 @@ Browser check at 1366 against the local build and the local API: two records fro
 2459000.5 in the second slot replaces the table with a refusal naming both epochs and both record
 ids, and stating what to do about it. A collection saved as "epoch pair" survives a page reload
 ("epoch pair · 2 records · 0, 1").
+
+## Artifact scanner self-test (14 December 2026)
+
+`python3 scripts/test_check_artifact.py` plants one realistic key of each provider shape into a
+temporary file and asserts the scanner reports it by pattern name: Google, OpenAI (`sk-proj-` with
+hyphens), Anthropic, GitHub, AWS, Slack, JWT, private-key block, Supabase service_role, Postgres URI
+with a password, Vercel OIDC token. It also asserts that genuine placeholder lines are not reported
+and that a real key beyond the 20-character placeholder window still is. Eleven of eleven detected.

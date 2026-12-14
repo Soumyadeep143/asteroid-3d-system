@@ -50,3 +50,6 @@ yarn-error.log*
 # OS related
 .DS_Store
 Thumbs.db
+
+# Vercel CLI state: contains pulled production env values, never commit it
+.vercel/

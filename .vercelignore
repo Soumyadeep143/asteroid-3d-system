@@ -1,0 +1,18 @@
+# Applied by the Vercel CLI at upload time. `vercel build` does not apply it, so
+# a local build's file map is not evidence that this file works; the upload is.
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+.vercel/
+**/node_modules/
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+**/coverage/
+**/*.pyc
+**/.DS_Store
+backend/train_dataset.csv
+backend/data/

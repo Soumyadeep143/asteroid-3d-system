@@ -345,3 +345,51 @@
   display: flex;
   gap: 6px;
 }
+
+/* The comparison table has to fit the drawer it lives in: a delta column that
+   is clipped defeats the point of the table. Fixed layout, one line per cell,
+   and the wrapper scrolls rather than the page. */
+.compare .table-wrap {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.compare table {
+  table-layout: fixed;
+  width: 100%;
+  /* Below this the wrapper scrolls instead of ellipsizing the numbers; a
+     comparison table that hides the differences is not doing its job. */
+  min-width: 400px;
+}
+
+.compare th:first-child,
+.compare td:first-child {
+  width: 30%;
+  position: sticky;
+  left: 0;
+  background: var(--surface-solid);
+  z-index: 1;
+}
+
+.compare th:nth-child(2),
+.compare td:nth-child(2),
+.compare th:nth-child(3),
+.compare td:nth-child(3) {
+  width: 24%;
+}
+
+.compare th:nth-child(4),
+.compare td:nth-child(4) {
+  width: 22%;
+}
+
+.compare td,
+.compare th {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compare__delta {
+  font-variant-numeric: tabular-nums;
+}

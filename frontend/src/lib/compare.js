@@ -3,15 +3,22 @@
 // different solutions, so differences between them are not differences between
 // objects. This refuses rather than warns.
 
+const EPOCH_FIELD = "epoch";
+
+// The unit lives in the row label, not in every cell: three columns of numbers
+// each carrying a unit string is what pushed the delta column past the edge.
+// Short labels with the unit: a long label in a narrow column is ellipsized,
+// and an ellipsized row label is as unhelpful as an ellipsized number. The
+// symbols are spelled out in the hint above the table.
 const FIELDS = [
-  ["a", "Semi-major axis", "AU", 5],
-  ["e", "Eccentricity", "", 5],
-  ["i", "Inclination", "°", 3],
-  ["perihelion_distance", "Perihelion q", "AU", 4],
-  ["aphelion_distance", "Aphelion Q", "AU", 4],
-  ["orbital_period", "Orbital period", "yr", 3],
-  ["H", "Absolute mag. H", "", 2],
-  ["epoch", "Element epoch (JD)", "", 1],
+  ["a", "a (AU)", "", 4],
+  ["e", "e", "", 4],
+  ["i", "i (°)", "", 2],
+  ["perihelion_distance", "q (AU)", "", 3],
+  ["aphelion_distance", "Q (AU)", "", 3],
+  ["orbital_period", "Period (yr)", "", 2],
+  ["H", "H", "", 2],
+  ["epoch", "Epoch (JD)", "", 1],
 ];
 
 function hasEpoch(record) {
@@ -69,6 +76,34 @@ export function compareRecords(a, b) {
     };
   }
   return { ok: true, rows: diffRows(a, b), epoch: Number(a.epoch) };
+}
+
+// The delta column has one job: show the size of a difference in a width a
+// table cell can hold. Four significant figures at most, signed, and an
+// exponent only when the number is far from 1.
+export function formatDelta(value) {
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) return "—";
+  const number = Number(value);
+  if (number === 0) return "0";
+  const sign = number > 0 ? "+" : "−";
+  const abs = Math.abs(number);
+  if (abs >= 1000 || abs < 0.001) return sign + abs.toExponential(1);
+  const digits = abs >= 100 ? 1 : abs >= 10 ? 2 : 3;
+  return sign + abs.toFixed(digits);
+}
+
+// Julian dates are seven figures with a half-day; three significant figures
+// (2.46e+6) hides the very thing the row exists to show.
+export function formatEpoch(value) {
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) return "—";
+  return Number(value).toFixed(1);
+}
+
+export function formatCompareValue(row, side) {
+  const value = row[side];
+  if (value === null || value === undefined) return "—";
+  if (row.field === EPOCH_FIELD) return formatEpoch(value);
+  return value.toFixed(row.digits);
 }
 
 export const COMPARE_FIELDS = FIELDS;

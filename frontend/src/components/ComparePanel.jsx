@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { getAsteroid } from "../api/client";
-import { compareRecords } from "../lib/compare";
+import { compareRecords, formatCompareValue, formatDelta } from "../lib/compare";
 import { deleteCollection, loadCollections, saveCollection } from "../lib/collections";
-import { formatNumber } from "../constants";
 
 // Compare two records and keep collections of them. A comparison across two
 // element epochs is refused, not warned about: those elements are two different
@@ -91,6 +90,13 @@ export default function ComparePanel({ slots, onSlots }) {
       ) : null}
 
       {verdict && verdict.ok ? (
+        <p className="hint">
+          a semi-major axis · e eccentricity · i inclination · q perihelion distance · Q aphelion distance · H absolute
+          magnitude. Both records carry elements at epoch {verdict.epoch}.
+        </p>
+      ) : null}
+
+      {verdict && verdict.ok ? (
         <div className="table-wrap">
           <table className="data-table data-table--compact">
             <caption className="sr-only">
@@ -108,15 +114,9 @@ export default function ComparePanel({ slots, onSlots }) {
               {verdict.rows.map((row) => (
                 <tr key={row.field}>
                   <th scope="row">{row.label}</th>
-                  <td className="num">
-                    {formatNumber(row.a, row.digits)}
-                    {row.unit ? ` ${row.unit}` : ""}
-                  </td>
-                  <td className="num">
-                    {formatNumber(row.b, row.digits)}
-                    {row.unit ? ` ${row.unit}` : ""}
-                  </td>
-                  <td className="num">{row.delta === null ? "—" : formatNumber(row.delta, row.digits)}</td>
+                  <td className="num">{formatCompareValue(row, "a")}</td>
+                  <td className="num">{formatCompareValue(row, "b")}</td>
+                  <td className="num compare__delta">{formatDelta(row.delta)}</td>
                 </tr>
               ))}
             </tbody>

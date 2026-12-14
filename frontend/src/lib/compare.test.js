@@ -1,4 +1,4 @@
-import { compareRecords, diffRows, sameEpoch } from "./compare";
+import { compareRecords, diffRows, formatCompareValue, formatDelta, formatEpoch, sameEpoch } from "./compare";
 
 const base = {
   id: 1,
@@ -50,4 +50,25 @@ test("diffRows reports a null delta when a value is missing", () => {
   const h = rows.find((row) => row.field === "H");
   expect(h.a).toBeNull();
   expect(h.delta).toBeNull();
+});
+
+test("formats a delta in a width a cell can hold", () => {
+  expect(formatDelta(0.17071)).toBe("+0.171");
+  expect(formatDelta(-4.3312)).toBe("−4.331");
+  expect(formatDelta(0)).toBe("0");
+  expect(formatDelta(null)).toBe("—");
+  expect(formatDelta(1234.5)).toBe("+1.2e+3");
+});
+
+test("prints a Julian date with the precision the row exists to show", () => {
+  expect(formatEpoch(2459200.5)).toBe("2459200.5");
+  expect(formatEpoch(2459000.5)).toBe("2459000.5");
+  expect(formatEpoch(null)).toBe("—");
+});
+
+test("formats the epoch row of a comparison as a Julian date, not a float", () => {
+  const rows = diffRows({ ...base, epoch: 2459200.5 }, { ...base, epoch: 2459200.5 });
+  const epochRow = rows.find((row) => row.field === "epoch");
+  expect(formatCompareValue(epochRow, "a")).toBe("2459200.5");
+  expect(formatCompareValue(epochRow, "b")).toBe("2459200.5");
 });

@@ -93,3 +93,44 @@ CORS allowlist names that origin) and against the live API, not against the live
 
 Not measured, and not claimed: any absolute performance figure from this host (one CPU, software
 WebGL), and any figure at all for lower-end Android until it comes from a quiet host or a device.
+
+## Build artifact check (14 December 2026)
+
+`vercel build --prod` was run locally against the pulled production environment, so the artifact below
+is the one that would ship, at no deployment-record cost.
+
+    python3 scripts/check_deployment_artifact.py
+
+    artifact: /downloads/asteroid-3d-system/.vercel/output
+    files in artifact: 31
+    functions directory: absent (static-only build)
+    filePathMap entries: 0
+    build-time-public variables scanned: 3 file(s), secret-shaped: 0
+    credential-shaped values in artifact: 0
+    PASS
+
+**This project is static-only.** There is no serverless function, so there is no `filePathMap` at
+all: the packaging failure mode that ships a function's whole directory tree does not apply here.
+The FastAPI service is deployed on Render, not as a Vercel function, and it holds no credentials in
+the browser bundle.
+
+The other failure mode does apply, because Create React App inlines every `REACT_APP_*` variable into
+the bundle at build time. The check therefore enumerates those variables from the pulled production
+env and the tracked examples (0 secret-shaped) and then scans every file in the artifact, including
+the shipped JavaScript, for credential shapes on the value: Google, OpenAI, Anthropic, GitHub, AWS,
+Slack, JWTs, private-key blocks, Supabase service_role, Postgres URIs with a password, Vercel OIDC
+tokens. Placeholders are excused only within 20 characters of the match.
+
+**The control has been made to fail.**
+- Negative control: an OpenAI-shaped key planted in a copy of the bundle ->
+  `1 credential-shaped value`, `openai-key at static/static/js/main.0d3c6323.js`, exit 1.
+- Self-test (`python3 scripts/test_check_artifact.py`): all eleven provider patterns are detected
+  from realistic key shapes, placeholder lines are not reported, and a real key beyond the
+  placeholder window is still reported. Exit 0 on the current scanner.
+
+**Tracked environment files:** `backend/.env.example`, `frontend/.env.example`, `.env.example`. All
+three hold placeholders only, no values. No `.env.local` containing `VERCEL_OIDC_TOKEN` is present in
+the repository root, and `.vercel/` (which holds the pulled production environment) is gitignored.
+
+`.vercelignore` is in place at the repository root. It applies at upload, not at build: a local build
+does not demonstrate that it works, and the file says so.
